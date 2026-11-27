@@ -7,7 +7,7 @@ const box = document.getElementById('auth');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LOCAL_KEYS = ['roster-v2', 'roster-t', 'roster-prev', 'money-v1', 'money-t', 'money-prev', 'ph-cloud'];
-const TITLE = box.dataset.title || '新人名單與組織';
+const TITLE = box.dataset.title || '創';
 
 const ERR = {
   'auth/invalid-credential': 'Email 或密碼錯誤',

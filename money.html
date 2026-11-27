@@ -455,7 +455,7 @@ function vSet(){
  <h2>帳號與備份</h2><div class="card">
  ${window.FBU?`<div class="row" style="margin-bottom:8px"><span class="sp sub">帳號：${E(FBU.email)}</span><button class="go q" data-a="logout">登出</button></div>`:''}
  <div class="sub" style="margin-bottom:8px">${E(CL.st)}</div>
- <div class="row" style="gap:6px;flex-wrap:wrap"><button class="go q" data-a="export">下載備份檔</button><button class="go q" data-a="importjson">從備份還原</button><a href="./" class="sp" style="text-align:right">新人名單 →</a></div>
+ <div class="row" style="gap:6px;flex-wrap:wrap"><button class="go q" data-a="export">下載備份檔</button><button class="go q" data-a="importjson">從備份還原</button><a href="./" class="sp" style="text-align:right">創 →</a></div>
  <input type="file" id="bkf" accept=".json,application/json" style="display:none"></div>
  <h2>從零開始</h2><div class="card"><div class="sub" style="margin-bottom:8px">把所有帳戶、紀錄、帳單、股票、預算全部清掉，回到剛開始的樣子（顏色風格會保留）。手機和雲端都會清掉，建議先按上面「下載備份檔」。</div><button class="go r" data-a="reset">清空全部資料，重新開始</button></div>`;
  return h;
