@@ -165,6 +165,12 @@ function startApp(fs, fsm, user) {
     setTimeout(load, 0);
   }
   box.innerHTML = '';
+  // 畫面出錯時把原因顯示出來（不然只會看到空白），點一下關掉
+  window.addEventListener('error', e => {
+    let d = document.getElementById('errbox');
+    if (!d) { d = document.createElement('div'); d.id = 'errbox'; d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#fff3f3;color:#b00020;border:1px solid #e0a0a0;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;word-break:break-all'; d.onclick = () => d.remove(); document.body.appendChild(d); }
+    d.textContent = '畫面出錯了，請截圖給管理員（點一下關掉）：' + (e.message || '') + ' @' + (e.lineno || '') + ':' + (e.colno || '');
+  });
   const s = document.createElement('script');
   s.textContent = document.getElementById('app-src').textContent;
   document.body.appendChild(s);
