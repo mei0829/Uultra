@@ -121,6 +121,7 @@ function newP(name,id){return{id,name,nannies:[],no:'',ig:'',line:'',nat:'台灣
 const DEF={tab:'today',view:null,q:'',flt:'all',me:'我',people:[Object.assign(newP('示範：王小明',1),{joined:true,room:true,broke:true,job:'設計師',up:0,next:addD(-1),log:[{date:addD(-3),text:'聊了健康管理，對營養有興趣'}]}),Object.assign(newP('示範：林小姐',2),{job:'護理師',next:addD(0),status:'剛認識，約下週喝咖啡'})]};
 let S=DEF;try{const r=localStorage.getItem('roster-v2');if(r)S=Object.assign({},DEF,JSON.parse(r))}catch(e){}
 const CL={st:'☁︎ 連線中…',last:{},LT0:0,HAS0:false};try{CL.LT0=+localStorage.getItem('roster-t')||0;CL.HAS0=!!localStorage.getItem('roster-v2')}catch(e){}
+const isDemoL=a=>!Array.isArray(a)||!a.length||a.every(p=>/^示範：/.test((p&&p.name)||''));
 const save=()=>{try{localStorage.setItem('roster-v2',JSON.stringify(S));localStorage.setItem('roster-t',String(Date.now()))}catch(e){}cloudQ()};
 const P=id=>S.people.find(x=>x.id===id);
 const WD=['日','一','二','三','四','五','六'];
@@ -445,7 +446,7 @@ const meCard=()=>`<h2>我的資料</h2><div class="card"><div class="sub" style=
 function invCard(){const L=FBA.list;return `<div class="an" style="margin:0 0 10px"><div class="an-t">邀請名單<span class="an-r">只有名單上的 Email 可以使用</span></div><div class="row" style="gap:6px;margin-top:8px"><input id="inv" type="email" placeholder="輸入要邀請的 Email" autocomplete="off"><button class="go" data-a="invadd" style="flex:none">邀請</button></div>${FBA.err?`<div class="sub late" style="margin-top:6px">${E(FBA.err)}</div>`:''}<div style="margin-top:6px">${L===null?'<div class="sub">載入中…</div>':L.length?L.map(m=>`<div class="row" style="gap:6px;padding:4px 0;border-top:1px solid var(--line)"><span class="sp" style="overflow-wrap:anywhere">${E(m)}</span><button class="go q" data-a="invdel" data-e="${E(m)}">移除</button></div>`).join(''):'<div class="sub">還沒有邀請任何人</div>'}</div></div>`}
 function back_v0(){return `<h1>設定與備份</h1>${skinCard()}${meCard()}<h2>啟動新人六步驟內容</h2><div class="card"><div class="sub" style="margin-bottom:6px">改完會套用到所有新人與旁線（已勾選的紀錄不會消失）。</div>${S.six.t.map((t,i)=>`<label class="fl"><span>步驟 ${i+1} 名稱</span><input data-six="t|${i}" value="${E(t)}"></label>`).join('')}<label class="fl" style="margin-top:6px"><span>${E(S.six.t[3])}（一行一項）</span><textarea rows="3" data-six="mg">${E(S.six.mg.join('\n'))}</textarea></label><label class="fl" style="margin-top:6px"><span>${E(S.six.t[4])}（一行一項）</span><textarea rows="7" data-six="ndo">${E(S.six.ndo.join('\n'))}</textarea></label></div><h2>備份</h2><div class="note">資料會同步到雲端；這份備份是額外保險（照片不在下方文字內，請另外留在相簿）。名單含他人個資，請定期複製下面的文字貼到自己的備忘錄或密碼保護的筆記。</div>
  ${window.FBU?`<div class="row" style="margin-bottom:6px;gap:6px"><span class="sp sub">帳號：${E(FBU.email)}</span><button class="go q" data-a="logout">登出</button></div>`:''}${window.FBA?invCard():''}<div class="sub" style="margin-bottom:6px"><span id="clst">${CL.msg()}</span>（資料另存雲端，更新頁面不會消失）</div><div class="sub" style="margin-bottom:6px;font-size:12px">${(()=>{const a=phAll(),d=phSet(),n=a.filter(x=>d.has(x)).length;return a.length?`☁︎ 照片雲端備份：${n} / ${a.length} 張${n<a.length?'（備份中，開著網頁會自動繼續）':' ✓'}`:'☁︎ 照片會自動備份到雲端'})()}</div><div class="row" style="margin-bottom:6px;gap:6px"><button class="go" data-a="bkcopy">複製全部備份</button><span class="sub" style="flex:none">${S.lastBk?'上次備份 '+S.lastBk.slice(5).replace('-','/'):'還沒備份過'}</span></div><textarea id="bk" rows="9">${E(JSON.stringify({v:2,people:S.people,events:S.events,traits:S.traits,ndesc:S.ndesc,leaders:S.leaders,side:S.side,groups:S.groups,cat:S.cat,promos:S.promos,myBd:S.myBd,obj:S.obj,me:S.me,meI:S.meI,six:S.six}))}</textarea>
- <div class="row" style="margin-top:8px"><button class="go" data-a="copy">複製</button><button class="go g" data-a="imp">用上方文字還原</button></div><div class="sub" id="bm" style="margin-top:6px"></div>`}
+ <div class="row" style="margin-top:8px"><button class="go" data-a="copy">複製</button><button class="go g" data-a="imp">用上方文字還原</button></div>${(()=>{let n=0;try{const o=JSON.parse(localStorage.getItem('roster-prev')||'{}');n=isDemoL(o.people)?0:o.people.length}catch(e){}return n?`<div class="sub" style="margin-top:8px">這支手機留有一份「被雲端蓋掉之前」的資料（${n} 人）。名單不見時可以按這裡找回來。</div><button class="go g" data-a="prevrest" style="margin-top:6px">${S.arm==='prev'?'再按一次確認還原':'找回被蓋掉前的資料（'+n+' 人）'}</button>`:''})()}<div class="sub" id="bm" style="margin-top:6px"></div>`}
 
 const dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('roster-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
 const idb=(m,fn)=>dbp.then(db=>new Promise((res,rej)=>{const t=db.transaction('p',m),q=fn(t.objectStore('p'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error)}));
@@ -1651,6 +1652,7 @@ document.addEventListener('click',e=>{if(e.target.closest('a[href]'))return;
   S.pedit=null;S.pnew=false;S.prc=[];S.prt='';S.prdv='';S.prnv='';toast('已修改')}
  else if(d.a==='promadd'){const t=v('prot').trim(),gs=(S.prc||[]).slice();if(!t){toast('先輸入特惠內容');return}if(!gs.length){toast('至少選一個類別');return}S.promos=S.promos||[];S.pnew=false;S.prc=[];S.prt='';S.promos.unshift({id:S.promos.reduce((m,x)=>Math.max(m,x.id),0)+1,t,gs,g:gs[0],at:today(),end:v('prd')||'',note:v('prn').trim()});S.prdv='';S.prnv=''}
  else if(d.a==='pwadd'){const q=PO(d.z1),n=v('pwn'+d.z1).trim();if(!q||!n)return;q.want=q.want||[];if(!q.want.some(x=>x.n===n))q.want.push({n});if(!S.cat.some(g=>g.items.includes(n))){let g=S.cat.find(x=>x.n==='自訂品項');if(!g){g={n:'自訂品項',items:[]};S.cat.push(g)}g.items.push(n)}}
+ else if(d.a==='prevrest'){if(S.arm!=='prev'){S.arm='prev';render();return}S.arm=null;try{const o=JSON.parse(localStorage.getItem('roster-prev')||'{}');if(isDemoL(o.people))throw 0;Object.assign(S,o);S.tab='bk';S.view=null;save();render();toast('已找回 '+S.people.length+' 人，會同步到雲端')}catch(x){toast('找不到可以還原的資料')}return}
  else if(d.a==='imp'){try{const a=JSON.parse(v('bk'));if(a&&Array.isArray(a.add)){const mp={};let nw=0,up=0;a.add.forEach(r=>{const nmv=String(r.name||'').trim(),mn=String(r.mno||'').trim();if(!nmv)return;let p=(mn&&S.people.find(x=>x.mno===mn))||S.people.find(x=>x.name===nmv);if(p)up++;else{p=newP(nmv,S.people.reduce((m,x)=>Math.max(m,x.id),0)+1);S.people.push(p);nw++}if(mn)p.mno=mn;if(r.joined)p.joined=true;if(r.broke)p.broke=true;if(r.k!=null)mp[r.k]=p.id;if('up' in r)p.up=r.up?(mp[r.up]||0):0});render();toast('匯入完成：新增 '+nw+' 人'+(up?'，更新 '+up+' 人':''));return}if(Array.isArray(a))S.people=a;else if(a&&Array.isArray(a.people)){S.people=a.people;S.events=a.events||[];S.traits=a.traits||{};S.ndesc=a.ndesc||{};S.leaders=a.leaders||[];S.side=a.side||[];S.groups=a.groups||groupSeed();S.cat=a.cat||catSeed();S.myBd=a.myBd||S.myBd;S.promos=a.promos||S.promos||[];S.obj=a.obj||[];S.me=a.me||S.me;S.meI=a.meI||S.meI;if(a.six){S.six=a.six;MG=S.six.mg;NDO=S.six.ndo}}else throw 0;render();$('bm')&&($('bm').textContent='已還原');return}catch(x){$('bm').textContent='格式不正確，沒有更動資料';return}}
  else return;
  render();
@@ -1816,18 +1818,25 @@ async function cloudPush(){
   const snap=await CL.col.get(),docs={};
   snap.docs.forEach(d=>{docs[d.id]=d.data()});
   const ct=docs.s__meta?(+docs.s__meta.t||0):0,lt=CL.LT0,hasLocal=CL.HAS0;
-  if(ct>lt){
+  // 只看時間會出事：另一個瀏覽器／主畫面圖示裡只有「示範」名單，時間卻比較新，就會把雲端的真資料蓋掉。
+  // 所以一邊是真資料、一邊只有示範時，一律以真資料為準（不管時間）
+  let cp=null;try{const c0=joinJ(docs).people;cp=c0?JSON.parse(c0.j):null}catch(e){}
+  const cReal=!!cp&&!isDemoL(cp),lReal=!isDemoL(S.people);
+  const take=cReal&&!lReal?true:lReal&&cp&&!cReal?false:ct>lt;
+  if(take){
    let rl='';try{rl=sessionStorage.getItem('rl')}catch(e){}
    if(rl!==String(ct)){
-    let o={};try{o=JSON.parse(localStorage.getItem('roster-v2')||'{}');localStorage.setItem('roster-prev',localStorage.getItem('roster-v2')||'')}catch(e){}
+    let o={};try{o=JSON.parse(localStorage.getItem('roster-v2')||'{}');if(lReal)localStorage.setItem('roster-prev',localStorage.getItem('roster-v2')||'')}catch(e){}
     const cj=joinJ(docs);Object.keys(cj).forEach(k=>{try{o[k]=JSON.parse(cj[k].j)}catch(e){}});
     localStorage.setItem('roster-v2',JSON.stringify(o));localStorage.setItem('roster-t',String(ct));
     try{sessionStorage.setItem('rl',String(ct))}catch(e){}
     location.reload();return}
   }
   const cj=joinJ(docs);Object.keys(cj).forEach(k=>{CL.last[k]=cj[k].j;CL.nc[k]=cj[k].n});
+  // 雲端有真資料、這裡卻只有示範（而且已經重新載入過一次）：不要同步，免得示範蓋掉雲端
+  if(take){CL.st='⚠︎ 雲端資料還沒載入到這裡，請關掉網頁重新打開（先不要新增資料）';try{render()}catch(e){}return}
   CL.ok=1;CL.empty=ct===0;
-  if((ct===0&&hasLocal)||lt>ct){cloudPush()}else CL.st='☁︎ 已同步到雲端';
+  if((ct===0&&hasLocal)||lt>ct||(lReal&&cp&&!cReal)){cloudPush()}else CL.st='☁︎ 已同步到雲端';
   try{render()}catch(e){}
  }catch(e){CL.st=navigator.onLine?'⚠︎ 雲端連線失敗，資料只存在這支手機':'📴 離線中：資料先存在這支手機，連上網路會自動同步'}
 })();
