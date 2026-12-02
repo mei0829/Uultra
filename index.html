@@ -1822,21 +1822,25 @@ async function cloudPush(){
   // 所以一邊是真資料、一邊只有示範時，一律以真資料為準（不管時間）
   let cp=null;try{const c0=joinJ(docs).people;cp=c0?JSON.parse(c0.j):null}catch(e){}
   const cReal=!!cp&&!isDemoL(cp),lReal=!isDemoL(S.people);
-  const take=cReal&&!lReal?true:lReal&&cp&&!cReal?false:ct>lt;
+  let take=cReal&&!lReal?true:lReal&&cp&&!cReal?false:ct>lt;
   if(take){
    let rl='';try{rl=sessionStorage.getItem('rl')}catch(e){}
    if(rl!==String(ct)){
     let o={};try{o=JSON.parse(localStorage.getItem('roster-v2')||'{}');if(lReal)localStorage.setItem('roster-prev',localStorage.getItem('roster-v2')||'')}catch(e){}
     const cj=joinJ(docs);Object.keys(cj).forEach(k=>{try{o[k]=JSON.parse(cj[k].j)}catch(e){}});
-    localStorage.setItem('roster-v2',JSON.stringify(o));localStorage.setItem('roster-t',String(ct));
-    try{sessionStorage.setItem('rl',String(ct))}catch(e){}
-    location.reload();return}
+    try{localStorage.setItem('roster-v2',JSON.stringify(o));localStorage.setItem('roster-t',String(ct));
+     try{sessionStorage.setItem('rl',String(ct))}catch(e){}
+     location.reload();return}catch(e){
+     // 資料太大、這個瀏覽器存不下：不存在手機裡，直接用雲端的資料顯示（要有網路才看得到）
+     try{localStorage.removeItem('roster-v2');localStorage.removeItem('roster-t')}catch(x){}
+     S=Object.assign({},DEF,o);if(S.six){MG=S.six.mg;NDO=S.six.ndo}CL.mem=1;take=false}}
   }
   const cj=joinJ(docs);Object.keys(cj).forEach(k=>{CL.last[k]=cj[k].j;CL.nc[k]=cj[k].n});
   // 雲端有真資料、這裡卻只有示範（而且已經重新載入過一次）：不要同步，免得示範蓋掉雲端
   if(take){CL.st='⚠︎ 雲端資料還沒載入到這裡，請關掉網頁重新打開（先不要新增資料）';try{render()}catch(e){}return}
   CL.ok=1;CL.empty=ct===0;
-  if((ct===0&&hasLocal)||lt>ct||(lReal&&cp&&!cReal)){cloudPush()}else CL.st='☁︎ 已同步到雲端';
+  if(CL.mem)CL.st='☁︎ 已從雲端載入（資料太大，這個瀏覽器存不下，要連網路才看得到）';
+  else if((ct===0&&hasLocal)||lt>ct||(lReal&&cp&&!cReal)){cloudPush()}else CL.st='☁︎ 已同步到雲端';
   try{render()}catch(e){}
  }catch(e){CL.st=navigator.onLine?'⚠︎ 雲端連線失敗，資料只存在這支手機':'📴 離線中：資料先存在這支手機，連上網路會自動同步'}
 })();
