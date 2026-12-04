@@ -1825,20 +1825,19 @@ async function cloudPush(){
   const cReal=!!cp&&!isDemoL(cp),lReal=!isDemoL(S.people);
   let take=cReal&&!lReal?true:lReal&&cp&&!cReal?false:ct>lt;
   if(take){
+   let o={};try{o=JSON.parse(localStorage.getItem('roster-v2')||'{}');if(lReal)localStorage.setItem('roster-prev',localStorage.getItem('roster-v2')||'')}catch(e){}
+   const cj=joinJ(docs);Object.keys(cj).forEach(k=>{try{o[k]=JSON.parse(cj[k].j)}catch(e){}});
+   // 先換成雲端資料：重新載入前如果有計時器呼叫 save()，存進去的也是雲端資料，不會又把示範寫回去
+   S=Object.assign({},S,o);if(S.six){MG=S.six.mg;NDO=S.six.ndo}
    let rl='';try{rl=sessionStorage.getItem('rl')}catch(e){}
-   if(rl!==String(ct)){
-    let o={};try{o=JSON.parse(localStorage.getItem('roster-v2')||'{}');if(lReal)localStorage.setItem('roster-prev',localStorage.getItem('roster-v2')||'')}catch(e){}
-    const cj=joinJ(docs);Object.keys(cj).forEach(k=>{try{o[k]=JSON.parse(cj[k].j)}catch(e){}});
-    try{localStorage.setItem('roster-v2',JSON.stringify(o));localStorage.setItem('roster-t',String(ct));
-     try{sessionStorage.setItem('rl',String(ct))}catch(e){}
-     location.reload();return}catch(e){
-     // 資料太大、這個瀏覽器存不下：不存在手機裡，直接用雲端的資料顯示（要有網路才看得到）
-     try{localStorage.removeItem('roster-v2');localStorage.removeItem('roster-t')}catch(x){}
-     S=Object.assign({},DEF,o);if(S.six){MG=S.six.mg;NDO=S.six.ndo}CL.mem=1;take=false}}
+   try{localStorage.setItem('roster-v2',JSON.stringify(o));localStorage.setItem('roster-t',String(ct));
+    if(rl!==String(ct)){try{sessionStorage.setItem('rl',String(ct))}catch(e){}location.reload();return}
+   }catch(e){
+    // 資料太大、這個瀏覽器存不下：不存在手機裡，直接用雲端的資料顯示（要有網路才看得到）
+    try{localStorage.removeItem('roster-v2');localStorage.removeItem('roster-t')}catch(x){}
+    CL.mem=1}
   }
   const cj=joinJ(docs);Object.keys(cj).forEach(k=>{CL.last[k]=cj[k].j;CL.nc[k]=cj[k].n});
-  // 雲端有真資料、這裡卻只有示範（而且已經重新載入過一次）：不要同步，免得示範蓋掉雲端
-  if(take){CL.st='⚠︎ 雲端資料還沒載入到這裡，請關掉網頁重新打開（先不要新增資料）';try{render()}catch(e){}return}
   CL.ok=1;CL.empty=ct===0;
   if(CL.mem)CL.st='☁︎ 已從雲端載入（資料太大，這個瀏覽器存不下，要連網路才看得到）';
   else if((ct===0&&hasLocal)||lt>ct||(lReal&&cp&&!cReal)){cloudPush()}else CL.st='☁︎ 已同步到雲端';
