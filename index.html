@@ -212,6 +212,7 @@ function acctBanner(){const em=(window.FBU&&FBU.email)||'',demo=S.people.length&
  if(CL.ok&&CL.empty&&demo)return `<div class="card" style="padding:10px 12px;border-left:4px solid var(--bad)"><b style="font-size:14px">⚠︎ 這個帳號的雲端還沒有資料</b><div class="sub" style="font-size:13px;margin-top:4px;line-height:1.6">目前登入：<b>${E(em)}</b><br>所以只看到「示範」名單。如果你的資料是用別的 Email 登入的，請先登出，再用那個 Email 登入（不要在這裡新增資料）。</div><div style="text-align:right;margin-top:6px"><button class="go q" data-a="logout">登出，換帳號</button></div></div>`;
  if(CL.ok&&CL.warn)return `<div class="card" style="padding:10px 12px;border-left:4px solid var(--bad)"><b style="font-size:14px">⚠︎ 有資料沒有同步到雲端</b><div class="sub" style="font-size:13px;margin-top:4px;line-height:1.6">${E(CL.warn)}。請先到「設定」按「複製全部備份」貼到備忘錄，<b>不要刪掉主畫面的圖示</b>。</div></div>`;
  if(!CL.ok&&/^⚠︎/.test(String(CL.st)))return `<div class="card" style="padding:10px 12px;border-left:4px solid var(--bad)"><b style="font-size:14px">⚠︎ 沒有連到雲端</b><div class="sub" style="font-size:13px;margin-top:4px">${E(CL.st)}${em?'<br>目前登入：'+E(em):''}。先不要新增資料，重新整理或重新登入試試。</div></div>`;
+ if(demo)return `<div class="card" style="padding:10px 12px;border-left:4px solid var(--bad)"><b style="font-size:14px">⚠︎ 這裡只看到示範名單</b><div class="sub" style="font-size:13px;margin-top:4px;line-height:1.6">目前登入：<b>${E(em)}</b><br>雲端狀態：${E(CL.st)}<br>如果你的名單在別的帳號，請登出再用那個 Email 登入。看不懂的話，截這個畫面給管理員。</div><div style="text-align:right;margin-top:6px"><button class="go q" data-a="logout">登出，換帳號</button></div></div>`;
  return ''}
 function today_v(){
  if(S.qm)return quoteMgr();
@@ -1095,7 +1096,7 @@ function list_v(){if(S.fc==='O')S.fc='N';
  const so=(attr,val,opts)=>`<select ${attr} style="flex:1">${opts.map(([v,n])=>`<option value="${v}" ${v===val?'selected':''}>${E(n)}</option>`).join('')}</select>`;
  const cr=p=>{const k=Object.keys(CAT),i=k.indexOf(p.cat);return i<0?k.length-1.5:i},l=S.people.slice().sort((a,b)=>cr(a)-cr(b)||byNo(a,b)).filter(p=>(S.fb==='all'||(S.fb==='y')===!!p.broke)&&(S.fs==='all'||(S.fs==='y')===!!p.shared)&&(S.fl==='all'||(p.live===S.fl||(p.more||[]).some(x=>x.c===S.fl)))&&(S.fc==='all'||p.cat===S.fc)&&(!q||[p.name,p.nick,p.no,p.mno,p.ig,p.line,p.mobile,p.job,p.backer].join(' ').toLowerCase().includes(q)));
  const fn=[S.fb,S.fs,S.fl,S.fc].filter(x=>x!=='all').length;
- return `<h1>新人名單</h1>${seg}<input id="q" placeholder="搜尋姓名、編號、IG、Line、職業" value="${E(S.q)}">
+ return `<h1>新人名單</h1>${acctBanner()}${seg}<input id="q" placeholder="搜尋姓名、編號、IG、Line、職業" value="${E(S.q)}">
  <div class="row" style="gap:6px;margin-top:8px"><button class="chip ${fn?'on':''}" data-fopen="1">篩選${fn?'（'+fn+'）':''} ${S.fo?'▴':'▾'}</button>${fn?'<button class="chip" data-fclear="1">清除</button>':''}</div>${S.fo?`<div class="card" style="margin-top:8px;padding:10px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${so('data-fb',S.fb,[['all','破題：全部'],['y','已破題'],['n','未破題']])}${so('data-fs',S.fs,[['all','分享產品：全部'],['y','已分享'],['n','未分享']])}${so('data-fl',S.fl,[['all','哪裡人：全部'],...lives.map(x=>[x,x])])}${so('data-fcs',S.fc,[['all','分類：全部'],...Object.keys(CAT).map(k=>[k,k+' '+CAT[k].n])])}</div></div>`:''}
  <div class="sub" style="margin:8px 2px">符合 ${l.length} / ${S.people.length} 人</div>
  ${l.map(row).join('')||'<div class="sub">沒有符合的人</div>'}`}
