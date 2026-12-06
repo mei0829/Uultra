@@ -86,7 +86,9 @@ const sampler = {
         if (e && e.code === 'empty') throw e;
         const em = String(e && e.message);
         // 額度或忙碌（429）：先等一下再試同一個模型，還是不行就換下一個模型（每個模型的額度是分開算的）
-        if (/quota|429|RESOURCE_EXHAUSTED|rate|overloaded|503|UNAVAILABLE/i.test(em)) {
+        // 注意：錯誤訊息裡的網址有 generateContent，不能只比對 rate，會誤判成額度問題
+        if (/App.?Check|\b401\b/i.test(em)) break;
+        if (/quota|429|RESOURCE_EXHAUSTED|rate.?limit|\brate\b|overloaded|503|UNAVAILABLE/i.test(em)) {
           if (!/per.?day|PerDay|daily/i.test(em) && !e._retried) {
             await new Promise(r => setTimeout(r, 4000));
             try { e._retried = 1; const m2 = aim.getGenerativeModel(ai, (opts && opts.search) ? { model: name, tools: [{ googleSearch: {} }] } : { model: name, generationConfig: { responseMimeType: 'application/json' } }); const r2 = await m2.generateContent(parts); let t2 = r2.response.text().trim().replace(/^```(?:json)?\s*/i, '').replace(/```$/, ''); if (opts && opts.search) { const a2 = t2.indexOf('{'), b2 = t2.lastIndexOf('}'); if (a2 >= 0 && b2 > a2) t2 = t2.slice(a2, b2 + 1); } aiLog(1); return JSON.parse(t2); } catch (e2) { last = e2; }
@@ -102,7 +104,8 @@ const sampler = {
     const msg = String(last && last.message);
     console.error('AI', last);aiLog(0, msg);
     // 分辨是「每分鐘次數太多」還是「今天的額度用完」
-    if (/quota|429|RESOURCE_EXHAUSTED|rate/i.test(msg)) throw { code: /per.?day|PerDay|daily/i.test(msg) ? 'quota_day' : /per.?minute|PerMinute/i.test(msg) ? 'quota_min' : 'quota' };
+    if (/App.?Check|\b401\b/i.test(msg)) throw { code: 'appcheck' };
+    if (/quota|429|RESOURCE_EXHAUSTED|rate.?limit|\brate\b/i.test(msg)) throw { code: /per.?day|PerDay|daily/i.test(msg) ? 'quota_day' : /per.?minute|PerMinute/i.test(msg) ? 'quota_min' : 'quota' };
     if (/not been used|disabled|PERMISSION_DENIED|403|api-not-enabled|not enabled/i.test(msg)) throw { code: 'none' };
     throw { code: 'fail' };
   }
