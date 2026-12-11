@@ -1745,6 +1745,8 @@ document.addEventListener('compositionend',e=>{const t=e.target;if(t&&(t.tagName
 // iPhone 的日期選擇器打開時就會觸發 change；若立刻重畫畫面，選擇器會被關掉（閃退）。
 // 所以日期欄位還在選的時候先不處理，等選完（離開欄位）再送出一次 change。
 document.addEventListener('change',e=>{const el=e.target;if(el.type!=='date'||el._dfr||document.activeElement!==el)return;e.stopImmediatePropagation();if(el._dw)return;el._dw=1;el.addEventListener('blur',()=>{el._dw=0;el._dfr=1;el.dispatchEvent(new Event('change',{bubbles:true}));el._dfr=0},{once:true})},true);
+// 會場・國家・城市：選單關掉時就縮回小標籤（iPhone 選同一個值不會觸發 change，所以也看離開選單）
+document.addEventListener('focusout',e=>{const el=e.target;if(!el.dataset||!el.dataset.stsel)return;setTimeout(()=>{const key=el.dataset.stsel,[id,k]=key.split('|'),o=(S.stories||[]).find(x=>x.id===+id);if(o&&o[k]&&S.stfo&&S.stfo[key]){delete S.stfo[key];render()}},200)});
 document.addEventListener('change',e=>{
  const el=e.target,p=S.view&&P(S.view);
 if(el.dataset.tr){S.traits[el.dataset.tr]=el.value.trim();save();return}
