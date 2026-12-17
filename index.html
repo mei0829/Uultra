@@ -70,6 +70,19 @@ button.go.q{background:var(--bg);color:var(--acc);border:1px solid var(--line);f
 .stk .back{margin:0;flex:none}
 .stkl{position:sticky;top:0;z-index:6;background:var(--card);padding:6px 0}
 .back{border:0;background:none;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;padding:4px 0;margin-bottom:4px}
+.vt{--vl:color-mix(in srgb,var(--sub) 45%,transparent)}.vt{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:4px 0 8px;margin:0 -6px}.vt>div{display:inline-block;min-width:100%;text-align:center}
+.vt ul{display:flex;justify-content:center;margin:0;padding:16px 0 0;position:relative}.vt>div>ul{padding-top:0}
+.vt li{list-style:none;display:flex;flex-direction:column;align-items:center;position:relative;padding:16px 3px 0}
+.vt li::before,.vt li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:16px;border-top:1.5px solid var(--vl)}
+.vt li::after{right:auto;left:50%;border-left:1.5px solid var(--vl)}
+.vt li:only-child{padding-top:0}.vt li:only-child::before,.vt li:only-child::after{display:none}
+.vt li:first-child::before,.vt li:last-child::after{border:0 none}
+.vt li:last-child::before{border-right:1.5px solid var(--vl);border-radius:0 8px 0 0}.vt li:first-child::after{border-radius:8px 0 0 0}
+.vt ul ul::before{content:'';position:absolute;top:0;left:50%;height:16px;border-left:1.5px solid var(--vl)}
+.vt>div>ul>li{padding-top:0}.vt>div>ul>li::before,.vt>div>ul>li::after{display:none}
+.vs{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:16px;background:linear-gradient(var(--vl),var(--vl)) center top/1.5px 100% no-repeat}.vs .vn{position:relative}.vt .vs{opacity:1}
+.vn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 4px 5px;width:66px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.vn b{font-size:12px;line-height:1.25;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vn .sub{font-size:10px;line-height:1.2;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tree ul{list-style:none;margin:0;padding-left:18px;border-left:2px solid var(--line)}.tree>ul{border:0;padding:0}
 .node{display:flex;align-items:center;gap:8px;padding:7px 10px;margin:5px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer}
 .av{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
@@ -461,6 +474,10 @@ const AGEB=[['29 歲以下',0,29],['30–39 歲',30,39],['40–49 歲',40,49],['
 const TL=i=>String.fromCharCode(65+i);
 // 一行長條：名稱｜條｜人數
 const oBar=(lb,n,mx,tot,ex)=>`<div class="row" style="gap:8px;padding:5px 0;font-size:14px"><span style="width:86px;flex:none">${lb}</span><div class="sp" style="background:var(--bg);border-radius:6px;height:10px;overflow:hidden"><div style="width:${mx?Math.round(n/mx*100):0}%;height:100%;background:var(--acc)"></div></div><b style="width:40px;text-align:right;flex:none">${n} 人</b>${tot!=null?`<span class="sub" style="width:36px;text-align:right;font-size:12px;flex:none">${tot?Math.round(n/tot*100)+'%':''}</span>`:''}${ex||''}</div>`;
+// 垂直（由上往下）樹狀圖
+const vNode=(n,tm)=>{const t=tm[n.id],top=n.up===0;return `<div class="vn" data-open="${n.id}" ${top?'style="border-color:var(--acc)"':''}><span class="av" style="${isLd(n)?'background:#A98FB8':n.cat==='B'?`background:${CAT.B.bg}`:''}">${E((n.nick||n.name).replace('示範：','')[0])}</span><b>${E((n.nick||n.name).replace('示範：',''))}</b><span class="sub">${top?TL(t)+' 團隊':E(pinNow(n)||'')||(kids(n.id).length?'下線 '+kids(n.id).length:'&nbsp;')}</span></div>`};
+function vBranch(id,tm){const k=kids(id);if(id&&k.length&&k.every(n=>!kids(n.id).length))return `<div class="vs">${k.map(n=>vNode(n,tm)).join('')}</div>`;return k.length?'<ul>'+k.map(n=>{const t=tm[n.id],top=n.up===0;return `<li>${vNode(n,tm)}${vBranch(n.id,tm)}</li>`}).join('')+'</ul>':''}
+const vTree=tm=>`<div class="card" style="padding:12px 8px"><div class="vt"><div><ul><li><div class="vn" data-tab="bk" style="border:1.5px solid var(--acc);width:80px"><span class="av">我</span><b>${E(S.me)}</b><span class="sub">${E(S.meI.lv||'直屬 '+kids(0).length+' 人')}</span></div>${vBranch(0,tm)}</li></ul></div></div><div class="sub" style="font-size:11px;text-align:center;margin-top:4px">${kids(0).length>3?'左右滑動看全部・':''}點名字看資料</div></div>`;
 function org_v(){const J=S.people.filter(x=>x.joined),tm=teamOf(),K=kids(0),td=today(),y=td.slice(0,4),q=Math.floor((+td.slice(5,7)-1)/3),qs=`${y}-${String(q*3+1).padStart(2,'0')}`,qe=`${y}-${String(q*3+3).padStart(2,'0')}-31`;
  const nq=J.filter(p=>p.jd&&p.jd>=qs&&p.jd<=qe).length,goal=+S.orgGoal||0,rate=goal?Math.min(100,Math.round(J.length/goal*100)):0,ov=S.ov||'tree';
  const st=(lb,val)=>`<div style="text-align:center;padding:2px 0"><div class="sub" style="font-size:12px">${lb}</div><div style="font-size:20px;font-weight:700;color:var(--acc);line-height:1.4">${val}</div></div>`;
@@ -469,7 +486,7 @@ function org_v(){const J=S.people.filter(x=>x.joined),tm=teamOf(),K=kids(0),td=t
  const tb=K.map((n,i)=>J.filter(p=>tm[p.id]===i).length),tmx=Math.max(0,...tb);
  const teams=K.length?`<div class="card"><div class="row"><b class="sp">各團隊</b><span class="sub" style="font-size:12px">點一下看名單</span></div>${K.map((n,i)=>`<div data-a="oteam" data-z1="${i}" style="cursor:pointer">${oBar(`<span class="pill" style="font-size:12px;margin-right:4px">${TL(i)}</span>${E((n.nick||n.name).replace('示範：',''))}`,tb[i],tmx)}</div>`).join('')}</div>`:'';
  let body='';
- if(ov==='tree')body=teams+'<div style="height:14px"></div>'+orgTree_v();
+ if(ov==='tree'){const tv=S.otv||'v';body=`<div class="chips" style="margin:0 0 8px"><button class="chip ${tv==='v'?'on':''}" data-a="otv" data-z1="v">直式樹狀圖</button><button class="chip ${tv==='l'?'on':''}" data-a="otv" data-z1="l">清單式（可調順序）</button></div>`+(tv==='v'?vTree(tm):orgTree_v())+teams}
  else if(ov==='list'){const ft=S.oteam,L=J.filter(p=>ft==null||tm[p.id]===ft).sort((a,b)=>(tm[a.id]??99)-(tm[b.id]??99)||(a.jd||'9').localeCompare(b.jd||'9'));
   body=`${K.length?`<div class="chips" style="margin:0 0 8px;flex-wrap:wrap"><button class="chip ${ft==null?'on':''}" data-a="oteam" data-z1="">全部 ${J.length}</button>${K.map((n,i)=>`<button class="chip ${ft===i?'on':''}" data-a="oteam" data-z1="${i}">${TL(i)}・${E((n.nick||n.name).replace('示範：',''))}</button>`).join('')}</div>`:''}<div class="card">${L.length?L.map((p,j)=>{const t=tm[p.id],tn=tenure(p),g=ageOf(p)||p.age;return `<div class="row" data-open="${p.id}" style="cursor:pointer;gap:10px;padding:8px 0;${j?'border-top:1px solid var(--line)':''}"><span class="av">${E((p.nick||p.name||'?').replace('示範：','')[0])}</span><span class="sp" style="min-width:0"><b>${nm(p)}</b><div class="sub" style="font-size:12px">${[pinNow(p),p.job,g?g+'歲':'',p.jd?p.jd.replace(/-/g,'/')+' 加入':'',tn>=0?TEN[tn][0]:''].filter(Boolean).map(E).join('・')}</div></span>${t!=null?`<span class="pill" style="flex:none;font-size:12px">${TL(t)}</span>`:''}</div>`}).join(''):'<div class="sub">還沒有已加入的夥伴</div>'}</div>`}
  else{const mo=[];for(let i=5;i>=0;i--){const d=new Date(+y,+td.slice(5,7)-1-i,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');mo.push([k,J.filter(p=>(p.jd||'').startsWith(k)).length])}const mmx=Math.max(0,...mo.map(x=>x[1]));
@@ -1484,7 +1501,7 @@ function zodView(){const all=bdAll(),g={};ZD.forEach(z=>g[z.n]=[]);const un=[];a
 const TABS=[['today','◔','首頁',today_v],['list','☰','新人',list_v],['org','◎','架構',org_v],['ld','★','領導人',ld_v],['ans','✎','答案',ans_v],['ev','▦','課表',ev_v],['bk','⚙','設定',back_v]];
 function render(){S.people.forEach(norm);syncLd();try{pinSync()}catch(x){}
  $('nav').innerHTML=TABS.map(([k,i,n])=>`<button class="${S.tab===k&&!S.view?'on':''}" data-tab="${k}"><b>${i}</b>${n}</button>`).join('');
- const p=S.view&&P(S.view);applySkin();$('app').innerHTML=p?detail(p):TABS.find(t=>t[0]===S.tab)[3]();save();hydrate();fab();tipsUI();setTimeout(lfixUpd,0);setTimeout(stkFix,0);setTimeout(stkFix,300);if(S.hl){const el=document.getElementById('hl_'+S.hl);if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'})}
+ const p=S.view&&P(S.view);applySkin();$('app').innerHTML=p?detail(p):TABS.find(t=>t[0]===S.tab)[3]();document.querySelectorAll('.vt').forEach(v=>{v.scrollLeft=(v.scrollWidth-v.clientWidth)/2});save();hydrate();fab();tipsUI();setTimeout(lfixUpd,0);setTimeout(stkFix,0);setTimeout(stkFix,300);if(S.hl){const el=document.getElementById('hl_'+S.hl);if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'})}
 }
 document.addEventListener('click',e=>{if(e.target.closest('a[href]'))return;
  const t=e.target.closest('[data-skin],[data-bdclr],[data-mybdx],[data-pnew],[data-prwho],[data-prdel],[data-pwb],[data-pwx],[data-hev],[data-s6],[data-mrm],[data-sj],[data-cv],[data-wn],[data-wev],[data-pzt],[data-tab],[data-open],[data-flt],[data-a],[data-t],[data-ad],[data-pt],[data-pd],[data-pl],[data-nx],[data-ew],[data-evd],[data-lbx],[data-ls],[data-ldel],[data-lt],[data-lc],[data-lrm],[data-cm],[data-cday],[data-erm],[data-pn],[data-lv],[data-ap],[data-ld],[data-lgall],[data-sno],[data-lsub],[data-lk],[data-gp],[data-tdone],[data-st6],[data-sd6],[data-pk],[data-pc],[data-pi],[data-gi],[data-gm],[data-gdel],[data-greset],[data-cdel],[data-fc],[data-cat],[data-es],[data-sd],[data-sadd],[data-ldv],[data-mkld],[data-mva],[data-mvx],[data-zx],[data-lmv],[data-pfs],[data-bde],[data-oex],[data-pfo],[data-pfd],[data-pfz],[data-pfx],[data-av],[data-lobj],[data-oadd],[data-odel],[data-pr],[data-evlog],[data-pwv],[data-rnw],[data-fopen],[data-fclear],[data-ide],[data-tp],[data-lx],[data-nrm],[data-tlcopy],img[data-ph]');if(!t)return;
@@ -1715,6 +1732,7 @@ document.addEventListener('click',e=>{if(e.target.closest('a[href]'))return;
  else if(d.a==='eadp'){S.eap=S.eap||{};if(S.eap[d.z1])delete S.eap[d.z1];else S.eap[d.z1]=1;render();return}
  else if(d.a==='eedt'){PZO['ed'+d.z1]=!PZO['ed'+d.z1];render();return}
  else if(d.a==='ov'){S.ov=d.z1;scrollTo(0,0);render();return}
+ else if(d.a==='otv'){S.otv=d.z1;render();return}
  else if(d.a==='ofull'){S.ofull=!S.ofull;render();return}
  else if(d.a==='oteam'){S.oteam=d.z1===''?null:+d.z1;S.ov='list';render();return}
  else if(d.a==='fudel'){const[t,i]=d.z1.split('|'),o=t==='s'?S.side.find(x=>x.id===+i):t==='p'?P(+i):S.leaders.find(x=>x.id===+i);if(o&&o.fu)delete o.fu[S.pd];save();render();return}
@@ -1950,7 +1968,7 @@ const odzAt=(x,y)=>{const el=document.elementFromPoint&&document.elementFromPoin
 document.addEventListener('pointermove',e=>{if(!ODR)return;const z=odzAt(e.clientX,e.clientY);if(z!==ODR.z){document.querySelectorAll('[data-dz]').forEach(n=>n.style.outline='');ODR.z=z;const n=z&&document.querySelector('[data-dz="'+z+'"]');if(n&&z!==String(ODR.id))n.style.outline='2px solid var(--acc)'}});
 const odend=e=>{if(!ODR)return;const z=ODR.z||odzAt(e.clientX,e.clientY),id=ODR.id;ODR=null;document.querySelectorAll('[data-dz]').forEach(n=>n.style.outline='');if(z!==null&&dropObj(id,z)){save();render()}else if(z!==null)toast('不能放到自己或自己的下層')};
 document.addEventListener('pointerup',odend);document.addEventListener('pointercancel',()=>{ODR=null});
-const CTR=['ov','ofull','oteam','eap','pinmo','sview','stfo','lview','lmo','bulk','stbk','ncm','nop','nq','ncf','pno','pnq','pncat','emo','mq','hso','ord','ohl','cfh','cfx','cff','cfo','hlc','thx','prnq','cmo','ci','sto','ste','stq','stf','tq','evco','pedit','rpt','lfe','evq','rp','epx','evx','pold','pmo','prdv','prnv','shf','evc','evf','enf','eip','prc','prt','rsc','fx','lfx','mrk','nxo','nxv','fua','qm','qs','qoff','rco','rcall','mrp','osort','cto','ctall','area','trip','pm','pnew','pkgw','tab','view','q','flt','cf','lv','fb','fs','fr','fl','fc','pn','aq','pkg','pd','cm','av'];
+const CTR=['otv','ov','ofull','oteam','eap','pinmo','sview','stfo','lview','lmo','bulk','stbk','ncm','nop','nq','ncf','pno','pnq','pncat','emo','mq','hso','ord','ohl','cfh','cfx','cff','cfo','hlc','thx','prnq','cmo','ci','sto','ste','stq','stf','tq','evco','pedit','rpt','lfe','evq','rp','epx','evx','pold','pmo','prdv','prnv','shf','evc','evf','enf','eip','prc','prt','rsc','fx','lfx','mrk','nxo','nxv','fua','qm','qs','qoff','rco','rcall','mrp','osort','cto','ctall','area','trip','pm','pnew','pkgw','tab','view','q','flt','cf','lv','fb','fs','fr','fl','fc','pn','aq','pkg','pd','cm','av'];
 CL.msg=()=>CL.st;
 const clShow=()=>{const el=document.getElementById('clst');if(el)el.textContent=CL.st};
 const CLCH=200000,CLMAX=40;
