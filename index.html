@@ -190,6 +190,27 @@ const fuStreak=o=>{let n=0,d=S.pd;if(!(o.fu||{})[d])d=shiftD(d,-1);while((o.fu||
 // 活動人數：自己人 會來/要溝通・旁線 會來/要溝通（要溝通＝還是「待確定」）
 const evCnt=e=>{const w=(e.who||[]).filter(P),sw=(e.sw||[]).filter(id=>S.side.some(x=>x.id===id)),a=w.filter(id=>(e.st||{})[id]==='有來').length,b=w.filter(id=>((e.st||{})[id]||'待確定')==='待確定').length,c=sw.filter(id=>(e.sst||{})[id]==='有來').length,d=sw.filter(id=>((e.sst||{})[id]||'待確定')==='待確定').length;return `自己人 ${a}/${b}・旁線 ${c}/${d}`};
 // 首頁：自己記錄今天聯絡了誰（不再提醒、不追蹤）
+// ✈️ 出遊關心：記錄新朋友／旁線／領導人出遊，出發時私訊、回國時關心（顯示在首頁）
+const trWho=x=>x.t==='s'?S.side.find(o=>o.id===x.pid):x.t==='l'?S.leaders.find(o=>o.id===x.pid):P(x.pid);
+const trNm=x=>{const o=trWho(x);return o?(x.t==='l'?'★'+E(o.name):x.t==='s'?sdName(o):nm(o)):''};
+const dDiff=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/864e5);
+const trMd=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8,10)):'';
+function trCard(){S.trips=S.trips||[];const d=S.pd,L=S.trips.filter(trWho),act=[],soon=[];
+ L.forEach(x=>{const df=x.from?dDiff(x.from,d):99,dt=x.to?dDiff(d,x.to):-99,dn=x.done||{};
+  if(x.from&&df<=1&&(!x.to||dt<=0)&&!dn.out)act.push([x,'out',df===1?`明天出發去${E(x.dest||'旅行')}`:df===0?`今天出發去${E(x.dest||'旅行')}`:`在${E(x.dest||'旅行')}中・第 ${1-df} 天`,'傳訊息祝他玩得開心','已私訊']);
+  else if(x.to&&dt>=0&&dt<=3&&!dn.back)act.push([x,'back',dt===0?`今天從${E(x.dest||'旅行')}回來`:`${dt} 天前從${E(x.dest||'旅行')}回來`,'關心一下玩得如何','已關心']);
+  else if(x.from&&df>1&&df<=14)soon.push([x,df])});
+ const ed=S.trE!=null&&S.trE!==false,eo=typeof S.trE==='number'?S.trips.find(x=>x.id===S.trE):null;
+ const who=[...S.people.map(o=>['p',o,nm(o)]),...S.side.map(o=>['s',o,sdName(o)]),...S.leaders.map(o=>['l',o,'★'+E(o.name)])],cur=eo?eo.t+'|'+eo.pid:'',og=(t,lb)=>{const a=who.filter(w=>w[0]===t);return a.length?`<optgroup label="${lb}">${a.map(([t,o,n])=>`<option value="${t}|${o.id}" ${cur===t+'|'+o.id?'selected':''}>${n.replace(/<[^>]*>/g,'')}</option>`).join('')}</optgroup>`:''};
+ const form=ed?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"><div class="grid"><label class="fl w"><span>誰</span><select id="trw"><option value="">選擇…</option>${og('p','我的新人')}${og('s','旁線・深線')}${og('l','領導人')}</select></label><label class="fl w"><span>去哪裡</span><input id="trd" value="${E(eo?eo.dest||'':'')}" placeholder="例：日本東京"></label><label class="fl"><span>出發日</span><input id="trf" type="date" value="${eo?eo.from||'':''}"></label><label class="fl"><span>回國日</span><input id="trt" type="date" value="${eo?eo.to||'':''}"></label><label class="fl w"><span>備註</span><input id="trn" value="${E(eo?eo.note||'':'')}" placeholder="例：家族旅行、帶小孩"></label></div><div class="row" style="gap:8px;margin-top:8px"><button class="go" data-a="trsave" style="background:var(--acc);color:#fff;border-color:transparent">儲存</button><button class="go q" data-a="trx">取消</button>${eo?`<span class="sp"></span><button class="go q" data-a="trdel" data-z1="${eo.id}" style="color:var(--bad)">${S.arm==='tr'+eo.id?'再按一次刪除':'刪除'}</button>`:''}</div></div>`:'';
+ const row=([x,k,t,h,bt])=>`<div class="row" style="gap:8px;padding:7px 0;border-top:1px solid var(--line);align-items:flex-start"><span class="sp" style="min-width:0"><b data-gp="${x.t}|${x.pid}" style="cursor:pointer;color:var(--acc)">${trNm(x)}</b> ${t}<div class="sub" style="font-size:12px">${h}${x.note?'・'+E(x.note):''}</div></span><button class="chip" data-a="trdone" data-z1="${x.id}" data-z2="${k}" style="flex:none">✓ ${bt}</button></div>`;
+ const all=S.trAll?[...L].sort((a,b)=>(b.from||'').localeCompare(a.from||'')):[];
+ return `<div class="card"><div class="row"><b class="sp">✈️ 出遊關心</b>${L.length?`<button class="x" data-a="trall" style="font-size:12px;color:var(--sub)">${S.trAll?'收起':'全部 '+L.length+' 筆'}</button>`:''}<button class="chip" data-a="trnew" style="flex:none;margin-left:6px">＋ 記錄出遊</button></div>
+ ${act.map(row).join('')}
+ ${soon.length?`<div class="sub" style="font-size:12px;margin-top:6px">即將出發：${soon.sort((a,b)=>a[1]-b[1]).map(([x,df])=>`<span data-a="tred" data-z1="${x.id}" style="cursor:pointer">${trNm(x)} ${trMd(x.from)} 去${E(x.dest||'旅行')}</span>`).join('、')}</div>`:''}
+ ${!act.length&&!soon.length&&!ed&&!S.trAll?`<div class="sub" style="font-size:12px;margin-top:4px">${L.length?'最近沒有要出發或剛回來的人':'知道誰要出國，就記下來；出發和回國時會在這裡提醒你'}</div>`:''}
+ ${all.length?`<div style="margin-top:6px">${all.map(x=>`<div class="row" data-a="tred" data-z1="${x.id}" style="cursor:pointer;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px"><span class="sp"><b>${trNm(x)}</b>　${E(x.dest||'')}</span><span class="sub">${trMd(x.from)}${x.to?'–'+trMd(x.to):''} ✎</span></div>`).join('')}</div>`:''}
+ ${form}</div>`}
 function ctCard(){const all=[...S.people.map(o=>['p',o,nm(o)]),...S.side.map(o=>['s',o,sdName(o)]),...S.leaders.map(o=>['l',o,'★'+E(o.name)])],done=all.filter(([,o])=>(o.fu||{})[S.pd]),rest=all.filter(([,o])=>!(o.fu||{})[S.pd]),grp=(t,lb)=>{const a=rest.filter(x=>x[0]===t);return a.length?`<optgroup label="${lb}">${a.map(([t,o,n])=>`<option value="${t}|${o.id}">${n.replace(/<[^>]*>/g,'')}</option>`).join('')}</optgroup>`:''};
  return `<div class="card"><div class="row"><b class="sp">📞 ${S.pd===today()?'今天':S.pd.slice(5).replace('-','/')}聯絡了誰</b><span class="sub" style="font-size:12px">${done.length?done.length+' 人':''}</span></div>${done.length?`<div class="chips" style="margin-top:8px">${done.map(([t,o,n])=>`<span style="display:inline-flex;align-items:center"><span class="chip on" data-gp="${t}|${o.id}" style="font-size:13px;padding:3px 10px;cursor:pointer">${n}</span><button class="x" data-a="fudel" data-z1="${t}|${o.id}" style="font-size:13px;padding:0 4px">×</button></span>`).join('')}</div>`:''}${rest.length?`<select data-ctadd="1" style="margin-top:8px;width:auto;font-size:13px;padding:3px 10px;height:34px;border-radius:999px;color:var(--acc)"><option value="">＋ 記錄聯絡了誰…</option>${grp('p','我的新人')}${grp('s','旁線・深線')}${grp('l','領導人')}</select>`:''}</div>`}
 function nxCard(){const a=[...S.people.map(p=>['p|'+p.id,p,nm(p)]),...S.side.map(o=>['s|'+o.id,o,sdName(o)+(sdLd(o)?` <span class="sub" style="font-size:11px">${E(sdLd(o))}の新朋友</span>`:'')])].filter(([,o])=>o.next&&o.next<=S.pd).sort((x,y)=>x[1].next.localeCompare(y[1].next));if(!a.length)return '';
@@ -254,6 +275,7 @@ function today_v(){
  <div class="row" style="margin:4px 0 8px;gap:6px;align-items:center"><button class="x" data-pd="-1" style="flex:none;font-size:18px;padding:2px 10px">‹</button><div class="sp" style="text-align:center;font-size:14px"><b>${+S.pd.slice(5,7)}/${+S.pd.slice(8)}（週${wd}）</b>${S.pd===today()?' <span class="sub" style="font-size:12px">今天</span>':' <button class="chip" data-pd="0" style="font-size:12px;padding:2px 8px">回今天</button>'}</div><button class="x" data-pd="1" style="flex:none;font-size:18px;padding:2px 10px">›</button></div>
  ${quoteCard()}
  ${todoCard()}
+ ${trCard()}
  ${ctCard()}
  ${sideEvCard()}
  ${evNext()}`}
@@ -311,6 +333,7 @@ const FEAT=[
 ['出貨 記出貨 組數','📦 記一筆出貨','課表 →「📊 月報」→「本月時間軸」右上「＋ 記一筆出貨」；特惠的出貨在首頁特惠裡記',{tab:'ev',cv:'r'}],
 ['特惠 優惠 出貨 誰有興趣','🏷 近期特惠','首頁最上面「近期特惠」，右邊 ＋ 新增；按「出貨・名單」記出貨、看誰有興趣',{tab:'today'}],
 ['金玉良言 名言 每日一句','💬 金玉良言','首頁「今日金玉良言」，按「全部」可新增、搜尋',{tab:'today'}],
+['出遊 出國 旅行 關心 私訊','✈️ 出遊關心','首頁「出遊關心」按「＋ 記錄出遊」，選人、目的地、出發和回國日；出發前一天到旅行中會提醒私訊，回國後 3 天內提醒關心',{tab:'today'}],
 ['聯絡 記錄 每日跟進','📞 今天聯絡了誰','首頁「今天聯絡了誰」，從選單選人記下來，按 × 取消；用 ‹ › 換日期',{tab:'today'}],
 ['活動後待處理 對答案 跟進完畢 不跟進','活動後待處理','首頁「活動後待處理」，按 ＋ 展開',{tab:'today'}],
 ['新增活動 課表 聚會 重複 每週','▦ 新增活動（可設定重複）','課表 → 右上「＋ 新增」，下面有「🔁 重複」',{tab:'ev',cv:'m'}],
@@ -1782,6 +1805,13 @@ document.addEventListener('click',e=>{if(e.target.closest('a[href]'))return;
  else if(d.a==='otv'){S.otv=d.z1;render();return}
  else if(d.a==='ofull'){S.ofull=!S.ofull;render();return}
  else if(d.a==='oteam'){S.oteam=d.z1===''?null:+d.z1;S.ov='list';render();return}
+ else if(d.a==='trnew'){S.trE=S.trE==='new'?null:'new';render();return}
+ else if(d.a==='tred'){S.trE=+d.z1;render();return}
+ else if(d.a==='trx'){S.trE=null;render();return}
+ else if(d.a==='trall'){S.trAll=!S.trAll;render();return}
+ else if(d.a==='trsave'){const w=v('trw'),f=v('trf'),t=v('trt');if(!w){toast('請選擇是誰');return}if(f&&t&&t<f){toast('回國日要在出發日之後');return}const[tt,ii]=w.split('|');S.trips=S.trips||[];let x=typeof S.trE==='number'?S.trips.find(y=>y.id===S.trE):null;if(!x){x={id:Date.now(),done:{}};S.trips.push(x)}if(x.from!==f)(x.done||{}).out=false;if(x.to!==t)(x.done||{}).back=false;Object.assign(x,{t:tt,pid:+ii,dest:v('trd').trim(),from:f,to:t,note:v('trn').trim()});S.trE=null;save();render();toast('已記錄');return}
+ else if(d.a==='trdel'){const id=+d.z1;if(S.arm!=='tr'+id){S.arm='tr'+id;render();return}S.trips=(S.trips||[]).filter(x=>x.id!==id);S.arm=null;S.trE=null;save();render();toast('已刪除');return}
+ else if(d.a==='trdone'){const x=(S.trips||[]).find(y=>y.id===+d.z1);if(x){x.done=x.done||{};x.done[d.z2]=true}save();render();return}
  else if(d.a==='fudel'){const[t,i]=d.z1.split('|'),o=t==='s'?S.side.find(x=>x.id===+i):t==='p'?P(+i):S.leaders.find(x=>x.id===+i);if(o&&o.fu)delete o.fu[S.pd];save();render();return}
  else if(d.a==='lkadd'){const c=(S.confs||[]).find(x=>x.id===+d.z1);let u=v('lku'+d.z1).trim();if(!c)return;if(!u){toast('請貼上網址');return}if(!/^https?:\/\//i.test(u))u='https://'+u;c.links=c.links||[];c.links.push({t:v('lkt'+d.z1).trim(),u});save();render();return}
  else if(d.a==='lkdel'){const[i1,j]=d.z1.split('|'),c=(S.confs||[]).find(x=>x.id===+i1),z='lk'+i1+'_'+j;if(S.arm!==z){S.arm=z;render();return}S.arm=null;if(c&&c.links)c.links.splice(+j,1);save();render();return}
@@ -2016,7 +2046,7 @@ const odzAt=(x,y)=>{const el=document.elementFromPoint&&document.elementFromPoin
 document.addEventListener('pointermove',e=>{if(!ODR)return;const z=odzAt(e.clientX,e.clientY);if(z!==ODR.z){document.querySelectorAll('[data-dz]').forEach(n=>n.style.outline='');ODR.z=z;const n=z&&document.querySelector('[data-dz="'+z+'"]');if(n&&z!==String(ODR.id))n.style.outline='2px solid var(--acc)'}});
 const odend=e=>{if(!ODR)return;const z=ODR.z||odzAt(e.clientX,e.clientY),id=ODR.id;ODR=null;document.querySelectorAll('[data-dz]').forEach(n=>n.style.outline='');if(z!==null&&dropObj(id,z)){save();render()}else if(z!==null)toast('不能放到自己或自己的下層')};
 document.addEventListener('pointerup',odend);document.addEventListener('pointercancel',()=>{ODR=null});
-const CTR=['oscope','ocat','otv','ov','ofull','oteam','eap','pinmo','sview','stfo','lview','lmo','bulk','stbk','ncm','nop','nq','ncf','pno','pnq','pncat','emo','mq','hso','ord','ohl','cfh','cfx','cff','cfo','hlc','thx','prnq','cmo','ci','sto','ste','stq','stf','tq','evco','pedit','rpt','lfe','evq','rp','epx','evx','pold','pmo','prdv','prnv','shf','evc','evf','enf','eip','prc','prt','rsc','fx','lfx','mrk','nxo','nxv','fua','qm','qs','qoff','rco','rcall','mrp','osort','cto','ctall','area','trip','pm','pnew','pkgw','tab','view','q','flt','cf','lv','fb','fs','fr','fl','fc','pn','aq','pkg','pd','cm','av'];
+const CTR=['trE','trAll','oscope','ocat','otv','ov','ofull','oteam','eap','pinmo','sview','stfo','lview','lmo','bulk','stbk','ncm','nop','nq','ncf','pno','pnq','pncat','emo','mq','hso','ord','ohl','cfh','cfx','cff','cfo','hlc','thx','prnq','cmo','ci','sto','ste','stq','stf','tq','evco','pedit','rpt','lfe','evq','rp','epx','evx','pold','pmo','prdv','prnv','shf','evc','evf','enf','eip','prc','prt','rsc','fx','lfx','mrk','nxo','nxv','fua','qm','qs','qoff','rco','rcall','mrp','osort','cto','ctall','area','trip','pm','pnew','pkgw','tab','view','q','flt','cf','lv','fb','fs','fr','fl','fc','pn','aq','pkg','pd','cm','av'];
 CL.msg=()=>CL.st;
 const clShow=()=>{const el=document.getElementById('clst');if(el)el.textContent=CL.st};
 const CLCH=200000,CLMAX=40;
