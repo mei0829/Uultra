@@ -327,7 +327,12 @@ function persDet(o,k){if(!o)return '';const c=lifeNumOf(o);if(c)o.life=c;const b
  return `<details style="margin-top:8px" ${(S.lview&&k[0]==='l'?PZO[k]!==false:PZO[k])?'open':''}><summary class="sub" style="cursor:pointer" data-pzt="${k}">性格分析（生命靈數・姓名學・MBTI）${bits?'：'+E(bits):''}</summary>${lifeBox(o,k)}${namo(o,k)}${mbtiBox(o,k)}</details>`}
 function lifeBox(p,k){const c=lifeNumOf(p);if(k&&c)p.life=c;const d=LIFE[p.life];if(!d)return anCard('生命靈數','',pz(p,k,'life','生命靈數'),'');
  return anCard('生命靈數',E(p.life)+'・'+d.n+(c?'（依生日算出）':''),pz(p,k,'life','生命靈數')+(d.h?`<div style="margin-top:6px;font-size:13px">${E(d.h)}</div>`:'')+lifeSame(p),lifeTxt(d))}
-function lifeSame(p){const v=String(p.life||''),me=isLd(p)?S.leaders.find(l=>l.pid===p.id):null,a=bdAll().filter(([t,o])=>o!==p&&o!==me&&!(t==='l'&&o.pid===p.id)&&String(o.life||lifeNumOf(o)||'')===v);if(!v)return '';const ch=([t,o])=>`<button class="chip" data-gp="${t}|${o.id}" style="border-color:${BT[t][1]};font-size:12px;padding:3px 9px">${t==='p'?nm(o):E(o.nick||o.name)}</button>`;const g=['l','p','s'].map(k=>{const x=a.filter(y=>y[0]===k);return x.length?`<div class="row" style="gap:6px;margin-top:6px;align-items:flex-start"><span style="flex:none;width:44px;font-size:12px;font-weight:700;color:${BT[k][1]};padding-top:4px">${BT[k][0]}</span><div class="chips">${x.map(ch).join('')}</div></div>`:''}).join('');return `<div style="margin-top:8px;padding:8px 10px;background:var(--bg);border-radius:10px"><div class="sub" style="font-size:12px;font-weight:700">🔢 跟他一樣是 ${E(v)} 號的人${a.length?'（'+a.length+'）':''}</div>${g||'<div class="sub" style="font-size:12px;margin-top:4px">目前沒有（領導人要填生日或靈數才比得到）</div>'}</div>`}
+const sameV=(o,f)=>{const v=o[f]||'';if(v)return String(v);const q=o.pid&&P(o.pid);return q&&q[f]?String(q[f]):''};
+function sameList(p,title,fn,empty){const v=fn(p);if(!v)return '';const me=isLd(p)?S.leaders.find(l=>l.pid===p.id):null,a=bdAll().filter(([t,o])=>o!==p&&o!==me&&!(t==='l'&&o.pid===p.id)&&fn(o)===v);const ch=([t,o])=>`<button class="chip" data-gp="${t}|${o.id}" style="border-color:${BT[t][1]};font-size:12px;padding:3px 9px">${t==='p'?nm(o):E(o.nick||o.name)}</button>`;const g=['l','p','s'].map(k=>{const x=a.filter(y=>y[0]===k);return x.length?`<div class="row" style="gap:6px;margin-top:6px;align-items:flex-start"><span style="flex:none;width:44px;font-size:12px;font-weight:700;color:${BT[k][1]};padding-top:4px">${BT[k][0]}</span><div class="chips">${x.map(ch).join('')}</div></div>`:''}).join('');if(!a.length&&empty===false)return '';return `<div style="margin-top:8px;padding:8px 10px;background:var(--bg);border-radius:10px"><div class="sub" style="font-size:12px;font-weight:700">${title}${a.length?'（'+a.length+'）':''}</div>${g||`<div class="sub" style="font-size:12px;margin-top:4px">目前沒有（${empty||'對方也要填了才比得到'}）</div>`}</div>`}
+const lifeSame=p=>sameList(p,'🔢 跟他一樣是 '+E(String(p.life||''))+' 號的人',o=>String(o.life||lifeNumOf(o)||sameV(o,'life')||''),'領導人要填生日或靈數才比得到');
+const wxA=o=>{const a=sameV(o,'wuxing').split('+');return a.length>=4&&a.slice(0,4).every(Boolean)?a.slice(0,4):null};
+const nameSame=p=>{const a=wxA(p);if(!a)return '';return sameList(p,'🔤 四格完全一樣（'+a.join('')+'）的人',o=>(wxA(o)||[]).join('+'),false)+sameList(p,'🚗 前車（外表車）一樣：'+a[0]+a[1],o=>{const x=wxA(o);return x?x[0]+x[1]:''},'對方也要選好四格才比得到')+sameList(p,'🧠 後車（思想車）一樣：'+a[2]+a[3],o=>{const x=wxA(o);return x?x[2]+x[3]:''},'對方也要選好四格才比得到')};
+const mbtiSame=p=>{const t=sameV(p,'mbti');if(!MB[t])return '';return sameList(p,'🧩 跟他一樣是 '+E(t)+' 的人',o=>{const x=sameV(o,'mbti');return MB[x]?x:''},'對方也要填 MBTI 才比得到')+sameList(p,'👥 同一族群（'+mbG(t)+'）的人',o=>{const x=sameV(o,'mbti');return MB[x]?mbG(x):''},false)};
 function lifeView(){const keys=Object.keys(LIFE),g={},un=[];keys.forEach(k=>g[k]=[]);
  bdAll().forEach(([t,o])=>{const k=String(o.life||lifeNumOf(o)||'');g[k]?g[k].push([t,o]):un.push([t,o])});
  const chip=([t,o])=>`<button class="chip" data-gp="${t}|${o.id}" style="border-color:${BT[t][1]};font-size:12px;padding:3px 9px">${t==='p'?nm(o):E(o.nick||o.name)}</button>`;
@@ -1027,7 +1032,7 @@ function namo(p,k){
   ${H('⑧ 需要注意')}${lis(pick(cf.w,cb.w,same))}
   ${H('⑨ 最適合的成長方向')}${lis(pick(cf.l,cb.l,same))}
   ${H('⑩ 一句話總結')}<div>${same?`雙${F.car}：${cf.short}，特質特別明顯。`:`外表是「${F.car}」（${cf.short}），內心是「${B.car}」（${cb.short}）。`}</div>`}
- return anCard('姓名學','金木水火土 × 4 格',kxBox(p,k)+row+head,body)}
+ return anCard('姓名學','金木水火土 × 4 格',kxBox(p,k)+row+head+nameSame(p),body)}
 function trait_v(){return `<h2>姓名學個性設定</h2><div class="card"><div class="sub">每個五行寫一次；四格選好後，會依序組成這個人的個性。未填時顯示通用的預設特質，你填了就以你的為準。</div>${ELEMS.map(k=>`<label class="fl" style="margin-top:8px"><span>${k}</span><textarea rows="2" data-tr="${k}">${E(S.traits[k]||'')}</textarea></label>`).join('')}</div>
  <h2>一次匯入專屬說明（選用）</h2><div class="card"><div class="sub">每行一筆：四個五行|說明<br>例：金木水火|說明文字（寫成 金+木+水+火 也可以）</div><textarea id="imp" rows="4" style="margin:8px 0"></textarea><button class="go" data-a="impd">匯入</button></div>`}
 const LST=['待聯絡','聯絡中','已約見','卡關需協助','已成交'];
@@ -1210,7 +1215,7 @@ function mbtiBox(p,k){const t=p.mbti,d=MB[t];if(!d)return anCard('MBTI','',pz(p,
  <div class="sub" style="margin-top:6px">MBTI 的目的不是告訴一個人「你就是這樣」，而是讓人看見「原來我習慣這樣思考」，接著可以選擇「我要繼續這樣，還是我要練習另一種方式？」</div>
  <div style="margin-top:6px;color:var(--acc);font-weight:700">理解自己 → 理解別人 → 發現盲點 → 練習不同的能力 → 發展更完整的人格</div></div>
  <div class="sub" style="margin-top:8px">以上都是「傾向」，不是命運，也不代表能力高低；同一型的人也會因成長環境、經驗、教育而不同。</div>`;
- return anCard('MBTI',`${t}｜${d.n}・${g}`,pz(p,k,'mbti','MBTI')+`<div style="margin-top:6px;font-size:13px">${E(lead)}</div>`,bd)}
+ return anCard('MBTI',`${t}｜${d.n}・${g}`,pz(p,k,'mbti','MBTI')+mbtiSame(p)+`<div style="margin-top:6px;font-size:13px">${E(lead)}</div>`,bd)}
 const CAT={A:{n:'下線／積極跟進',bg:'#C98B8B'},B:{n:'顧客',bg:'#D9A57E'},C:{n:'已破／態度好',bg:'#D8C47C'},D:{n:'已破／態度平',bg:'#9FB89B'},N:{n:'新朋友',bg:'#84B5B8'},X:{n:'掰掰謝謝下一位',bg:'#A3A3A3'}};
 const catChip=(k,on,extra)=>`style="${on?`background:${CAT[k].bg};color:#2b2b2b;border-color:transparent`:`border-color:${CAT[k].bg}`}${extra||''}"`;
 const ST=['待確定','有來','無法來','鴿子'],STC={'已約':'var(--ok)','待確定':'#C9A24D','有來':'#4E8A66','無法來':'var(--bad)','鴿子':'#8E7CA8','沒來':'#8E7CA8','不約':'var(--sub)'};
