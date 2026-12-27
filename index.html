@@ -401,6 +401,7 @@ const FEAT=[
 ['加入日期 續約','加入日期・續約','打開新人 → 勾「加入」會記今天，可在基本資料改日期',{tab:'list',lv:'list'}],
 ['照片 合照','📷 照片','新人：「認識時的照片」；領導人：卡片「領導人資料・合照」；活動：「✎ 修改・刪除・照片」',{tab:'list',lv:'list'}],
 ['給領導人的資料 複製','⧉ 複製給領導人','打開新人 →「給領導人的資料」→「複製給領導人」',{tab:'list',lv:'list'}],
+['匯入 分享會 逐字稿 整理 貼上 故事','📥 貼上分享會整理','下方「答案」→「📖 故事」→「📥 貼上分享會整理」，一次填好每位分享者和學習筆記',{tab:'ans',av:'story'}],
 ['故事 故事集 領導人故事 分享 金句 協會 上台','📖 領導人故事集','下方「答案」→ 上方「📖 故事集」；新人資訊裡也會推薦相似的故事',{tab:'ans',av:'story'}],
 ['離線 沒網路','📴 離線使用','先有網路打開一次，之後沒網路也能用；建議加到主畫面',null],
 ];
@@ -1529,7 +1530,7 @@ function objNode(o,depth){const open=!!(S.oex&&S.oex[o.id]),kc=objKids(o.id).len
  return `<div style="margin-left:${depth?14:0}px;margin-top:6px"><div class="card" data-dz="${o.id}" style="padding:8px 10px;margin:0"><div class="row" style="gap:8px"><span data-dh="${o.id}" style="touch-action:none;cursor:grab;color:var(--sub);font-size:18px;line-height:1;user-select:none;-webkit-user-select:none;padding:2px 4px">⠿</span><div class="sp" data-oex="${o.id}" style="cursor:pointer;min-width:0"><b style="font-size:14px">${E(objTitle(o))}${kc?` <span class="sub" style="font-weight:400">（${kc}）</span>`:''}</b></div>${o.a?`<button class="go q" data-a="ord" data-z1="${o.id}" style="flex:none;padding:3px 10px;font-size:13px">📖 看回答</button>`:''}<span class="sub" data-oex="${o.id}" style="cursor:pointer">${open?'▾':'▸'}</span></div>
  ${open?`<div style="margin-top:8px"><label class="fl"><span>小標題</span><input data-ob="${o.id}|title" value="${E(o.title||'')}" placeholder="${E(String(o.q||'').slice(0,16))}"></label><div class="row" style="margin:6px 0 2px"><span class="sp sub">回答 <span style="font-size:11px">（用 **重點** 包起來會變成黃色重點）</span></span>${o.a?`<button class="go q" data-a="ord" data-z1="${o.id}" style="flex:none;padding:2px 10px;font-size:12px">📖 大字看</button>`:''}</div><textarea rows="${Math.max(3,Math.ceil(String(o.a||'').length/18)+(String(o.a||'').match(/\n/g)||[]).length+1)}" data-ob="${o.id}|a" placeholder="我的回答方式">${E(o.a)}</textarea><div class="grid" style="margin-top:6px"><input data-ob="${o.id}|tag" value="${E(o.tag)}" placeholder="標籤"><select data-ob="${o.id}|par"><option value="0">最上層</option>${par.map(z=>`<option value="${z.id}" ${(o.par||0)===z.id?'selected':''}>放在：${E(objTitle(z))}</option>`).join('')}</select></div>${w?`<div class="sub" style="margin-top:4px">來源：<b data-gp="${o.src}" style="color:var(--acc);cursor:pointer">${bdn(o.src[0],w)}</b></div>`:''}<div style="text-align:right"><button class="x" data-odel="${o.id}">${S.arm==='o'+o.id?'再按刪除':'刪除'}</button></div></div>`:''}</div>${open?objKids(o.id).map(k=>objNode(k,depth+1)).join(''):''}</div>`}
 function dropObj(id,zone){const o=S.obj.find(z=>z.id===id);if(!o)return false;const t=zone==='root'?0:+zone;if(t===id||objDesc(id).includes(t))return false;o.par=t;if(t){S.oex=S.oex||{};S.oex[t]=true}return true}
-const STF=[['why','為什麼來這個環境'],['buy','為什麼買產品／用了什麼產品'],['see','為什麼看懂（轉捩點）'],['health','在健康上的改變'],['image','在形象上的改變'],['work','在傳統工作上的改變'],['change','其他改變（家庭、心態…）'],['quote','可以直接引用的金句']];
+const STF=[['why','為什麼來這個環境'],['buy','為什麼買產品／用了什麼產品'],['see','為什麼看懂（轉捩點）'],['health','在健康上的改變'],['image','在形象上的改變'],['work','在傳統工作上的改變'],['change','其他改變（家庭、心態…）'],['brk','最近的突破'],['comm','怎麼溝通的'],['quote','可以直接引用的金句']];
 const STB=[['name','姓名'],['assoc','會場／協會'],['country','國家'],['city','城市／地區'],['job','職業'],['age','年齡'],['role','職位（例：協會會長、主持人）'],['pin','Pin 位'],['symptom','症狀／困擾（例：過敏、失眠）'],['prods','分享的產品']];
 const ageBand=a=>{a=+a||0;return a?(a<30?'20s':a<40?'30s':a<50?'40s':a<60?'50s':'60+'):''};
 const stRefOrg=o=>{const ld=stLd(o),lp=ld&&ld.pid&&P(ld.pid);if(!lp||!lp.joined)return null;if(!lp.up)return {name:S.me||'我',me:1};const q=P(lp.up);if(!q)return null;const ul=S.leaders.find(x=>x.pid===q.id),us=ul&&(S.stories||[]).find(x=>x.lid===ul.id);return {name:q.name,id:us?us.id:null,pid:q.id}};
@@ -1579,6 +1580,55 @@ function evPick(e,k){stSync();const t=e[k]||'',L=S.stories.filter(o=>o.name&&!t.
  const roles=k==='speaker'?[]:[...new Set(['主持','分享',...S.events.flatMap(x=>String(x.crew||'').split(/[;；\n]+/).map(g=>(g.match(/^\s*([^:：]{1,6})[:：]/)||[])[1]).filter(Boolean).map(r=>r.trim()))])];
  return `<div class="w row" style="grid-column:1/-1;margin-top:-4px;gap:6px;flex-wrap:wrap">${k==='speaker'?sel('','選講師'):roles.map(r=>sel(r,r)).join('')}</div>`}
 const crewAdd=(t,role,nm)=>{const gs=String(t||'').split(/[;；\n]+/).map(g=>g.trim()).filter(Boolean).map(g=>{const m=g.match(/^([^:：]{1,6})[:：](.*)$/);return m?[m[1].trim(),m[2].trim()]:['分享',g]});const g=gs.find(x=>x[0]===role);if(g)g[1]=g[1]?g[1]+'、'+nm:nm;else gs.push([role,nm]);return gs.map(([r,n])=>r+'：'+n).join('；')};
+// 📥 貼上分享會整理：一次匯入很多位分享者的故事＋總結者的學習筆記。先預覽再存；已經有寫的欄位不會蓋掉
+// 匯入到一半的內容只放在這裡（不存進資料、不上傳雲端）
+let STI=null;
+const STIL=(()=>{const m={};[['name','姓名','名字'],['assoc','會場','協會','會場／協會'],['country','國家'],['city','城市','地區','城市／地區'],['job','職業','職業背景'],['age','年齡'],['role','職位'],['pin','Pin','Pin 位','聘位'],['gender','性別'],['symptom','症狀','困擾','症狀／困擾'],['prods','產品','分享的產品'],['why','為什麼來','為什麼來這個環境'],['buy','為什麼買產品','用了什麼產品','為什麼買產品／用了什麼產品'],['stay','留下的那句話','聽到哪句話而留下'],['start','開始的那句話','聽到哪句話而開始','聽到哪句話而開始這份事業'],['see','為什麼看懂','為什麼看懂（轉捩點）'],['health','健康上的改變','在健康上的改變'],['image','形象上的改變','在形象上的改變'],['work','工作上的改變','在傳統工作上的改變'],['change','其他改變'],['brk','最近的突破'],['comm','怎麼溝通的'],['quote','金句','可以直接引用的金句'],['note','備註']].forEach(([k,...l])=>l.forEach(x=>{m[stiK(x)]=k}));return m})();
+function stiK(x){return String(x).replace(/[\s*＊#・／/（）()]/g,'').toLowerCase()}
+const stiNone=t=>/^(沒有提到|沒提到|未提到|無|不詳|[-－—]+)?[。.]?$/.test(t.trim());
+const stiN=t=>String(t||'').replace(/[（(][^）)]*[）)]/g,'').replace(/\s/g,'').replace(/^(.{2,})(大哥|大姐|哥|姐|老師)$/,'$1').toLowerCase();
+function stiParse(tx){const r={date:'',ev:'',ps:[],ns:[],bad:[]};let c=null,k=null;const put=(l)=>{c.f[k]=c.f[k]===undefined?l:c.f[k]+'\n'+l};
+ String(tx||'').replace(/\r/g,'').split('\n').forEach(raw=>{const l=raw.replace(/\s+$/,'');if(/^\s*```/.test(l))return;const h=l.match(/^\s*【(分享會|人物|學習)】\s*(.*)$/);
+  if(h){const t=h[2].trim();k=null;if(h[1]==='分享會'){c=null;const m=t.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(m)r.date=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');r.ev=t.replace(m?m[0]:'','').replace(/^[\s｜|・:：-]+/,'').trim()||'分享會'}else if(h[1]==='人物'){c={f:{},chk:/待確認/.test(t),nm:t.replace(/[（(]\s*待確認\s*[）)]/g,'').trim()};r.ps.push(c)}else{c={t,body:[]};r.ns.push(c)}return}
+  if(!c){if(l.trim())r.bad.push(l.trim());return}
+  if(c.body){c.body.push(l);return}
+  const m=l.match(/^\s*([^:：]{1,16})[:：]\s*(.*)$/),kk=m&&STIL[stiK(m[1])];
+  if(kk){k=kk;put(m[2]);return}
+  if(k)put(l);else if(l.trim())r.bad.push(l.trim())});
+ r.ps.forEach(p=>{const f=p.f;Object.keys(f).forEach(x=>{f[x]=f[x].trim();if(stiNone(f[x]))delete f[x]});if(!p.nm&&f.name)p.nm=f.name;delete f.name;
+  const a=[f.see,f.stay&&'聽到這句話而留下：'+f.stay,f.start&&'聽到這句話而開始：'+f.start].filter(Boolean);delete f.stay;delete f.start;if(a.length)f.see=a.join('\n');
+  if(f.age){const n=(f.age.match(/\d{1,3}/)||[])[0];if(n&&/^\s*\d{1,3}\s*歲?\s*$/.test(f.age))f.age=n;else{f.note=[f.note,'年齡：'+f.age].filter(Boolean).join('\n');delete f.age}}
+  if(f.gender){const g=f.gender.match(/[男女]/);if(g)f.gender=g[0];else delete f.gender}
+  if(f.pin)f.pin=pinN(f.pin)});
+ r.ps=r.ps.filter(p=>p.nm);r.ns=r.ns.map(n=>({t:n.t||'分享會總結',body:n.body.join('\n').trim(),on:true})).filter(n=>n.body);r.ps.forEach(stiPick);return r}
+// 名字一模一樣才自動對上；只是像的（例：慧麗／黃慧麗）要自己選，免得寫到別人身上
+function stiPick(p){const n=stiN(p.nm),L=(S.stories||[]).filter(o=>o.name),same=L.filter(o=>stiN(o.name)===n),like=L.filter(o=>!same.includes(o)&&n.length>=2&&stiN(o.name).length>=2&&(stiN(o.name).endsWith(n)||n.endsWith(stiN(o.name))));p.like=like.map(o=>o.id);p.to=same.length===1&&!like.length?String(same[0].id):same.length||like.length?'':'new'}
+const STIF=['assoc','country','city','job','age','role','pin','gender','symptom','prods','why','buy','see','health','image','work','change','quote'];
+const stiLb=k=>k==='gender'?'性別':k==='note'?'備註':((STB.concat(STF).find(x=>x[0]===k)||[,''])[1]).replace(/（.*）$/,'');
+// 算出這個人會補哪些欄位、哪些保留原本的；突破、溝通、備註用「日期」往下加，同一場不會重複加
+function stiPlan(p){const o=p.to==='new'?null:S.stories.find(x=>x.id===+p.to),l=o&&stLd(o),q=l&&l.pid&&P(l.pid),r={o,fill:[],keep:[],add:[]};
+ STIF.forEach(k=>{const v=p.f[k];if(!v)return;if(!o)r.fill.push(k);else if(!o[k]&&!(q&&(k==='age'||k==='gender')))r.fill.push(k);else if(String(o[k]||'')!==v)r.keep.push(k)});
+ const hd=stiHd();['brk','comm','note'].forEach(k=>{if(p.f[k]&&!(o&&String(o[k]||'').includes(hd)))r.add.push(k)});
+ r.talk=!(o&&(o.talks||[]).some(t=>t.date===STI.date&&t.ev===STI.ev));return r}
+const stiHd=()=>'【'+(STI.date?STI.date.replace(/-/g,'/')+' ':'')+STI.ev+'】';
+function stiSave(){stSync();S.stories=S.stories||[];let n=0,u=0,nn=0;const hd=stiHd();
+ STI.ps.forEach(p=>{if(p.to==='skip')return;const pl=stiPlan(p);let o=pl.o;if(!o){o={id:S.stories.reduce((m,x)=>Math.max(m,x.id),0)+1,name:p.nm,photos:[],talks:[]};S.stories.unshift(o);n++}else u++;
+  const l=stLd(o),sd=l&&sdOfL(l);pl.fill.forEach(k=>{const v=p.f[k];o[k]=v;if(k==='pin')o.pinD=STI.date||today();if(l&&STK.includes(k)){(l.lf=l.lf||{})[k]=v;if(k==='pin')l.lf.pinD=STI.date||today()}if(k==='age'&&S.myBd)(l||o).ageD=+v-myAge();if(sd&&(k==='job'||k==='gender')&&!sd[k])sd[k]=v});
+  pl.add.forEach(k=>{o[k]=(o[k]?o[k]+'\n\n':'')+hd+'\n'+p.f[k]});
+  if(pl.talk){o.talks=o.talks||[];o.talks.push({date:STI.date,ev:STI.ev});o.talks.sort((a,b)=>(b.date||'').localeCompare(a.date||''))}});
+ S.notes=S.notes||[];STI.ns.forEach(x=>{if(!x.on||stiDup(x))return;S.notes.push({id:S.notes.reduce((m,y)=>Math.max(m,y.id),0)+1,t:x.t,cat:nCats().includes('領導力')?'領導力':nCats()[0]||'其他',body:x.body,date:STI.date||today()});nn++});
+ STI=null;save();toast('已新增 '+n+' 位、更新 '+u+' 位'+(nn?'、學習筆記 '+nn+' 則':''))}
+const stiDup=x=>(S.notes||[]).some(y=>y.t===x.t&&y.date===(STI.date||today()));
+function stiBox(){if(!STI)return '';const cd=h=>`<div class="card" id="stibox" style="padding:12px 14px">${h}</div>`;
+ if(!STI.ok)return cd(`<b>📥 貼上分享會整理</b><div class="sub" style="font-size:13px;margin:4px 0 6px">把整理好的「匯入用文字」整段貼上。下一步會先讓你檢查，還不會存。</div><textarea data-sti="tx" rows="8" placeholder="【分享會】2026-01-31｜線上分享會&#10;&#10;【人物】王小明&#10;會場：台北&#10;職業：設計師&#10;年齡：35&#10;為什麼來：…&#10;留下的那句話：…&#10;最近的突破：…&#10;怎麼溝通的：…&#10;&#10;【學習】總結者的重點&#10;…">${E(STI.tx||'')}</textarea>${STI.err?`<div style="color:var(--bad);font-size:13px;margin-top:6px">${E(STI.err)}</div>`:''}<div class="row" style="gap:6px;margin-top:8px"><button class="go q" data-a="stiread">下一步：檢查內容</button><button class="chip" data-a="stix">取消</button></div>`);
+ const wait=STI.ps.filter(p=>!p.to).length,cnt=STI.ps.filter(p=>p.to&&p.to!=='skip').length+STI.ns.filter(x=>x.on&&!stiDup(x)).length,nms=ks=>ks.map(stiLb).join('、');
+ return cd(`<b>📥 檢查匯入內容</b><div class="sub" style="font-size:13px;margin-top:2px">確認後才會存。原本寫過的欄位都會保留。</div><div class="grid" style="margin-top:8px"><label class="fl"><span>日期</span><input type="date" data-sti="date" value="${E(STI.date)}"></label><label class="fl"><span>哪一場</span><input data-sti="ev" value="${E(STI.ev)}"></label></div>
+ ${STI.ps.map((p,i)=>{const pl=p.to&&p.to!=='skip'?stiPlan(p):null,opt=o=>`<option value="${o.id}" ${p.to===String(o.id)?'selected':''}>更新：${E(o.name)}${o.assoc?'（'+E(o.assoc)+'）':''}</option>`,L=S.stories.filter(o=>o.name),lk=L.filter(o=>p.like.includes(o.id));
+  return `<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px;${p.to==='skip'?'opacity:.5':''}"><div class="row" style="gap:6px"><input data-sti="nm|${i}" aria-label="姓名" value="${E(p.nm)}" style="flex:1;min-width:0;font-weight:700"><select data-sti="to|${i}" aria-label="${E(p.nm)} 要新增還是更新" style="flex:1.3;min-width:0;${p.to?'':'border-color:var(--bad)'}">${p.to?'':'<option value="" selected>請選是哪一位</option>'}<option value="new" ${p.to==='new'?'selected':''}>＋ 新增這位</option><option value="skip" ${p.to==='skip'?'selected':''}>略過，不匯入</option>${lk.length?`<optgroup label="名字很像">${lk.map(opt).join('')}</optgroup>`:''}<optgroup label="故事集">${L.filter(o=>!lk.includes(o)).sort((a,b)=>a.name.localeCompare(b.name)).map(opt).join('')}</optgroup></select></div>${p.chk?'<div style="font-size:12px;color:var(--bad);margin-top:4px">名字待確認，可以直接在上面改</div>':''}${pl?`<div style="font-size:13px;margin-top:4px;line-height:1.6">${pl.fill.length?'填入：'+nms(pl.fill)+'<br>':''}${pl.add.length?'加上這一場的：'+nms(pl.add)+'<br>':''}${pl.keep.length?`<span class="sub">保留你原本的：${nms(pl.keep)}</span>`:''}${!pl.fill.length&&!pl.add.length&&!pl.keep.length?'<span class="sub">沒有新內容</span>':''}</div>`:''}<details><summary class="sub" style="font-size:12px;cursor:pointer;margin-top:4px">看匯入的內容</summary><div style="font-size:13px;line-height:1.6;white-space:pre-wrap;margin-top:4px">${Object.keys(p.f).map(k=>`<b>${stiLb(k)}</b>：${E(p.f[k])}`).join('\n')}</div></details></div>`}).join('')}
+ ${STI.ns.map((x,i)=>`<label class="row" style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px;gap:8px"><input type="checkbox" data-sti="on|${i}" ${x.on&&!stiDup(x)?'checked':''} ${stiDup(x)?'disabled':''} style="width:20px;height:20px;flex:none"><span class="sp" style="font-size:14px">📚 存到學習筆記：<b>${E(x.t)}</b><span class="sub" style="font-size:12px"> ${stiDup(x)?'已經有了，不會重複存':x.body.length+' 字'}</span></span></label>`).join('')}
+ ${STI.bad.length?`<div style="font-size:12px;color:var(--bad);margin-top:10px">有 ${STI.bad.length} 行看不懂，不會匯入：${E(STI.bad.slice(0,3).join('／').slice(0,120))}</div>`:''}
+ ${wait?`<div style="font-size:13px;color:var(--bad);margin-top:10px">還有 ${wait} 位要選是新增還是更新</div>`:''}<div class="row" style="gap:6px;margin-top:10px"><button class="go q" data-a="stigo" ${wait||!cnt?'disabled style="opacity:.45"':''}>確認匯入</button><button class="chip" data-a="stiback">‹ 上一步</button><button class="chip" data-a="stix">取消</button></div>`)}
+const stiSet=(el,typing)=>{if(!STI)return;const[k,i]=el.dataset.sti.split('|');if(k==='tx'){STI.tx=el.value;return}if(k==='date'||k==='ev'){STI[k]=el.value.trim()||(k==='ev'?'分享會':'')}else if(k==='nm'){const v1=el.value.trim();if(!v1){if(!typing)setTimeout(render,250);return}const p=STI.ps[+i];p.nm=v1;if(!typing&&(!p.to||p.to==='new'))stiPick(p)}else if(k==='to')STI.ps[+i].to=el.value;else if(k==='on')STI.ns[+i].on=el.checked;if(!typing)setTimeout(render,250)}; // 晚一點再重畫，改完欄位直接按「確認匯入」才按得到
 function storyView(seg){stSync();if(S.sview){const so=S.stories.find(x=>x.id===S.sview);if(so)return pPage(so);S.sview=null}const L=S.stories,q=(S.stq||'').trim().toLowerCase(),f=S.stf||{};
  const countries=[...new Set(L.map(o=>o.country).filter(Boolean))].sort(),venues=[...new Set(L.map(o=>o.assoc).filter(Boolean))].sort();
  const sel=(k,opts,lb)=>`<select data-stflt="${k}" style="height:32px;padding:3px 6px;font-size:13px;flex:1;min-width:0"><option value="">${lb}</option>${opts.map(([v,n])=>`<option value="${E(v)}" ${f[k]===v?'selected':''}>${E(n)}</option>`).join('')}</select>`;
@@ -1586,6 +1636,7 @@ function storyView(seg){stSync();if(S.sview){const so=S.stories.find(x=>x.id===S
  const groups={};l.forEach(o=>{const k=o.assoc||'未填會場';(groups[k]=groups[k]||[]).push(o)});
  return `<h1>📖 領導人故事集</h1>${seg}<input id="stq" value="${E(S.stq||'')}" placeholder="搜尋名字、推薦人、職業、症狀、產品、金句…"><div class="row" style="gap:6px;margin-top:6px">${sel('v',venues.map(c=>[c,c]),'全部會場')}</div><div class="row" style="gap:6px;margin-top:6px">${sel('g',[['女','女'],['男','男']],'性別')}${sel('a',[['20s','20 幾歲'],['30s','30 幾歲'],['40s','40 幾歲'],['50s','50 幾歲'],['60+','60 歲以上']],'年齡')}${sel('c',countries.map(c=>[c,c]),'國家')}</div>
  <div class="row" style="margin:8px 2px"><span class="sp sub" style="font-size:12px">${l.length} / ${L.length} 位領導人</span><button class="chip" data-a="stbk" style="flex:none;margin-right:6px">📋 一次貼上多位</button><button class="go q" data-a="stnew" style="flex:none">＋ 新增故事</button></div>
+ ${STI?stiBox():`<button class="go" data-a="stiopen" style="width:100%;margin-bottom:8px">📥 貼上分享會整理</button>`}
  ${S.stbk?`<div class="card" style="padding:10px 12px"><b>📋 一次新增多位領導人故事</b><textarea id="stbt" rows="6" placeholder="一行一位，例如：&#10;王小明&#10;李小華&#10;陳大同" style="margin-top:6px"></textarea><input id="stbv" list="stbvl" placeholder="會場／協會（選填，會套用到這次全部的人）" style="margin-top:6px"><datalist id="stbvl">${venues.map(c=>`<option value="${E(c)}">`).join('')}</datalist><div class="sub" style="font-size:12px;margin:4px 2px">先建立名字，故事內容之後再點進去「✎ 編輯」補。已經有的名字會自動略過。</div><div class="row" style="gap:6px"><button class="go q" data-a="stbgo">全部加入</button><button class="chip" data-a="stbk">取消</button></div></div>`:''}
  ${Object.keys(groups).map(k=>{const g=groups[k],same=f=>g[0][f]&&g.every(x=>x[f]===g[0][f]),hd={country:same('country')};hd.city=hd.country&&same('city');const loc=[hd.country&&g[0].country,hd.city&&g[0].city].filter(Boolean);return `<div class="sub" style="margin:10px 2px 4px;font-weight:700">🏛 ${E(k)}（${g.length}）${loc.length?`<span style="font-weight:400;font-size:12px">　${E(loc.join('・'))}</span>`:''}</div>${g.map(o=>storyCard(o,0,hd)).join('')}`}).join('')||'<div class="card sub">還沒有故事。按「＋ 新增故事」開始收集各地領導人的故事。</div>'}`}
 function storySuggest(p){stSync();const L=S.stories;if(!L.length)return '';const a=L.map(o=>Object.assign({o},stMatch(o,p))).filter(x=>x.sc>0).sort((x,y)=>y.sc-x.sc).slice(0,5);if(!a.length)return '';
@@ -1851,6 +1902,11 @@ document.addEventListener('click',e=>{if(e.target.closest('a[href]'))return;
  else if(d.a==='ldon'){stSync();const o=S.stories.find(x=>x.id===+d.z1);if(!o)return;let l=stLd(o);if(!l){const id=S.leaders.reduce((m,x)=>Math.max(m,x.id),0)+1,lf={};STK.forEach(k=>{if(k!=='name'&&o[k])lf[k]=o[k]});l={id,name:o.name||'',lf,photos:(o.photos||[]).slice()};PZK.forEach(k=>{if(o[k]!==undefined&&o[k]!=='')l[k]=o[k]});S.leaders.push(l);o.lid=id;toast('已放到「教室領導人」頁')}else if(l.hide){l.hide=false;toast('已放回「教室領導人」頁')}else{l.hide=true;toast('已從領導人頁拿掉，資料都還在')}save();render();return}
  else if(d.a==='ste'){S.ste=d.z1?+d.z1:null;render();return}
  else if(d.a==='stbk'){S.stbk=!S.stbk}
+ else if(d.a==='stiopen'){S.stbk=false;STI={tx:''}}
+ else if(d.a==='stix'){STI=null}
+ else if(d.a==='stiback'){STI={tx:STI.tx}}
+ else if(d.a==='stiread'){const tx=STI.tx||'';stSync();const r=stiParse(tx);if(!r.ps.length&&!r.ns.length)STI={tx,err:'找不到【人物】或【學習】的段落，請確認整段都有貼到'};else{STI=Object.assign(r,{tx,ok:1});if(!STI.ev)STI.ev='分享會'}render();const b=$('stibox');if(b&&b.scrollIntoView)b.scrollIntoView({block:'start'});return}
+ else if(d.a==='stigo'){if(t.disabled||!STI||STI.ps.some(p=>!p.to))return;stiSave()}
  else if(d.a==='stbgo'){const seen=new Set(),ns=v('stbt').split(/\r?\n/).map(x=>x.replace(/^\s*(?:\d+\s*[.、)）:：-]|[-•・*‧●○▪])\s*/,'').trim()).filter(x=>x&&!seen.has(x)&&seen.add(x));if(!ns.length){toast('請先貼上名單，一行一位');return}
   S.stories=S.stories||[];const av=v('stbv').trim();let mx=S.stories.reduce((m,x)=>Math.max(m,x.id),0),add=0,skip=0;
   ns.forEach(nmv=>{if(S.stories.some(x=>x.name===nmv)){skip++;return}S.stories.unshift({id:++mx,name:nmv,assoc:av,photos:[],talks:[]});add++});
@@ -2014,7 +2070,9 @@ document.addEventListener('compositionend',e=>{const t=e.target;if(t&&(t.tagName
 document.addEventListener('change',e=>{const el=e.target;if(el.type!=='date'||el._dfr||document.activeElement!==el)return;e.stopImmediatePropagation();if(el._dw)return;el._dw=1;el.addEventListener('blur',()=>{el._dw=0;el._dfr=1;el.dispatchEvent(new Event('change',{bubbles:true}));el._dfr=0},{once:true})},true);
 // 會場・國家・城市：選單關掉時就縮回小標籤（iPhone 選同一個值不會觸發 change，所以也看離開選單）
 document.addEventListener('focusout',e=>{const el=e.target;if(!el.dataset||!el.dataset.stsel)return;setTimeout(()=>{const key=el.dataset.stsel,[id,k]=key.split('|'),o=(S.stories||[]).find(x=>x.id===+id);if(o&&o[k]&&S.stfo&&S.stfo[key]){delete S.stfo[key];render()}},200)});
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.sti)stiSet(el,true)});
 document.addEventListener('change',e=>{
+ if(e.target.dataset&&e.target.dataset.sti){stiSet(e.target);return}
  const el=e.target,p=S.view&&P(S.view);
 if(el.dataset.tr){S.traits[el.dataset.tr]=el.value.trim();save();return}
 if(el.dataset.esadd!==undefined){const e=S.events.find(x=>x.id===+el.dataset.esadd),id=+el.value;if(e&&id){e.sw=e.sw||[];if(!e.sw.includes(id))e.sw.push(id);e.sst=e.sst||{};e.sst[id]=e.sst[id]||'待確定'}save();render();return}
