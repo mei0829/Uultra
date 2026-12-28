@@ -1257,7 +1257,7 @@ const pinL=()=>(S.pins&&S.pins.length?S.pins:PIN0);
 const PINALIAS=[['銀獎章','銀章'],['金獎章','金章'],['銅獎章','銅章'],['參鑽石','三鑽石'],['執行專才鑽石','執行鑽石']];
 // Pin 位英文：會議上常用英文打（Founders Emerald、FDD、Silver…），匯入時自動對到中文
 const PINEN={silver:'銀獎章',silverproducer:'銀獎章',sp:'銀獎章',gold:'金獎章',goldproducer:'金獎章',gp:'金獎章',platinum:'白金',plat:'白金',pt:'白金',ruby:'紅寶石',pearl:'明珠',sapphire:'藍寶石',sapph:'藍寶石',emerald:'翡翠',em:'翡翠',diamond:'鑽石',dia:'鑽石',executivediamond:'執行專才鑽石',execdiamond:'執行專才鑽石',ed:'執行專才鑽石',doublediamond:'雙鑽石',dd:'雙鑽石',triplediamond:'參鑽石',td:'參鑽石',crown:'皇冠',crownambassador:'皇冠大使',ca:'皇冠大使',bronze:'銅獎章'};
-const PINENN={'銀獎章':'Silver','銀章':'Silver','金獎章':'Gold','金章':'Gold','銅獎章':'Bronze','白金':'Platinum','紅寶石':'Ruby','明珠':'Pearl','藍寶石':'Sapphire','翡翠':'Emerald','鑽石':'Diamond','執行專才鑽石':'Executive Diamond','執行鑽石':'Executive Diamond','雙鑽石':'Double Diamond','參鑽石':'Triple Diamond','三鑽石':'Triple Diamond','皇冠':'Crown','皇冠大使':'Crown Ambassador'};
+const PINENN={'銀獎章':'Silver','銀章':'Silver','金獎章':'Gold','金章':'Gold','銅獎章':'Bronze','銅章':'Bronze','白金':'Platinum','紅寶石':'Ruby','明珠':'Pearl','藍寶石':'Sapphire','翡翠':'Emerald','鑽石':'Diamond','執行專才鑽石':'Executive Diamond','執行鑽石':'Executive Diamond','雙鑽石':'Double Diamond','參鑽石':'Triple Diamond','三鑽石':'Triple Diamond','皇冠':'Crown','皇冠大使':'Crown Ambassador'};
 const pinEnName=x=>{const m=String(x||'').match(/^(創辦人)?(.*)$/),b=PINENN[m[2]];return b?(m[1]?'Founders ':'')+b:''};
 const pinEn=v=>{const k=String(v).toLowerCase().replace(/pin$/,'').replace(/[\s.'’_\-]/g,'');if(!/^[a-z]+$/.test(k))return '';if(k==='fp'||k==='fpt'||k==='fplat')return '創辦人白金';if(PINEN[k])return PINEN[k];const m=k.match(/^(founders?|fdr|f)(.+)$/);return m&&PINEN[m[2]]?'創辦人'+PINEN[m[2]]:''};
 // 使用者在「設定 → Pin 位清單」自己改的英文（可打好幾個，用逗號分開）優先
@@ -1587,9 +1587,23 @@ function stTxt(o){const r=stRef(o);
 // Pin 有英文就用英文（取設定裡的第一種寫法），沒有就用中文
 const pinEnFirst=x=>String(S.pinEn&&S.pinEn[x]!==undefined?S.pinEn[x]:'').split(/[,，、\/]/)[0].trim();
 const pinShow=x=>{if(!x)return '';const own=pinEnFirst(x);if(own)return own;if(S.pinEn&&S.pinEn[x]==='')return x;const m=String(x).match(/^創辦人(.+)$/);if(m){const b=pinEnFirst(m[1]);if(b)return 'Founders '+b}return pinEnName(x)||x};
+// 同名的故事：合併成一筆（空白的欄位互相補上，分享過的課、照片、推薦關係都保留；課表是用名字對的，名字一樣所以標記不會掉）
+const stNm=o=>String(o&&o.name||'').replace(/\s+/g,'');
+const stDups=o=>stNm(o)?(S.stories||[]).filter(x=>x.id!==o.id&&stNm(x)===stNm(o)&&!(x.lid&&o.lid)):[];
+const stFill=o=>Object.keys(o).filter(k=>!['id','lid','talks','photos'].includes(k)&&o[k]!==''&&o[k]!=null).length+(o.lid?100:0);
+function stMerge(a,b){// 留下 a，b 的資料補進來後刪掉 b
+ if(b.lid&&!a.lid||(!a.lid&&!b.lid&&stFill(b)>stFill(a)))[a,b]=[b,a];const l=stLd(a),skip=['id','lid','talks','photos','note','ref','refP','refN','refM','name'];
+ Object.keys(b).forEach(k=>{if(skip.includes(k))return;const v=b[k];if(v===''||v==null)return;if(l&&STK.includes(k)){const lf=l.lf=l.lf||{},cur=ldF(l)[k];if(!cur&&!(k==='age'&&l.pid))lf[k]=v;return}if(a[k]===''||a[k]==null)a[k]=v});
+ if(b.note&&b.note!==a.note)a.note=[a.note,b.note].filter(Boolean).join('\n');
+ a.talks=[...(a.talks||[]),...(b.talks||[]).filter(t=>!(a.talks||[]).some(x=>x.date===t.date&&x.ev===t.ev))];
+ const ph=(b.photos||[]).filter(Boolean);if(ph.length){const tg=l||a;tg.photos=[...new Set([...(tg.photos||[]),...ph])]}
+ if(!a.ref&&!a.refP&&!a.refN&&(b.ref||b.refP||b.refN)){['ref','refP','refN'].forEach(k=>{if(b[k]!==undefined)a[k]=b[k]});delete a.refM}if(a.ref===a.id||a.ref===b.id)delete a.ref;
+ S.stories.forEach(x=>{if(x.ref===b.id)x.ref=a.id});S.stories=S.stories.filter(x=>x.id!==b.id);return a}
+function stDupBox(o){const d=stDups(o);if(!d.length)return '';const ds=x=>[x.pin&&pinShow(x.pin),x.assoc,x.job,x.gender,x.age&&x.age+' 歲'].filter(Boolean).join('・')||'沒有其他資料';
+ return `<div class="card" style="padding:10px 12px;border-left:4px solid #C9A227"><b style="font-size:14px">⚠︎ 還有 ${d.length} 筆同名的「${E(o.name)}」</b><div class="sub" style="font-size:12px;margin:2px 0 6px">是同一個人的話可以合併：空白的欄位會互相補上，分享過的課、照片、推薦關係都保留，課表的分享人標記也不會掉。</div>${d.map(x=>`<div class="row" style="gap:6px;padding:6px 0;border-top:1px solid var(--line)"><span class="sp" style="font-size:13px;min-width:0">${E(ds(x))}</span><button class="go q" data-a="stmg" data-z1="${o.id}|${x.id}" style="flex:none;${S.arm==='mg'+x.id?'background:var(--bad);color:#fff;border-color:transparent':''}">${S.arm==='mg'+x.id?'確定合併？':'合併成一筆'}</button></div>`).join('')}</div>`}
 // 同一個人只有一種頁面：上面是故事（閱讀／編輯），下面是「教室領導人」才有的跟進功能
 function pPage(o){if(!o)return '';const l=stLd(o),on=l&&!l.hide,bk=S.tab==='ld'?'領導人名單':'故事集';
- return `<div class="row" style="margin-bottom:8px"><button class="chip" data-a="pback">‹ ${bk}</button></div>${storyCard(o,1)}
+ return `<div class="row" style="margin-bottom:8px"><button class="chip" data-a="pback">‹ ${bk}</button></div>${stDupBox(o)}${storyCard(o,1)}
  <div class="card row" style="padding:10px 14px;gap:8px"><span class="sp" style="font-size:14px">⭐ 放在「教室領導人」頁<div class="sub" style="font-size:11px">${on?'會出現在領導人名單，並有跟進新人等功能':'只在故事集裡；打開後會出現在領導人名單'}</div></span><button data-a="ldon" data-z1="${o.id}" aria-label="放在教室領導人頁" style="flex:none;width:52px;height:30px;border-radius:15px;border:none;padding:3px;background:${on?'var(--acc)':'var(--line)'};cursor:pointer;display:flex;justify-content:${on?'flex-end':'flex-start'}"><i style="display:block;width:24px;height:24px;border-radius:50%;background:#fff"></i></button></div>
  ${on?ldCardH(l,true):''}`}
 const PZK=['mbti','life','wuxing','bd','by','ageD','kxo','gender'];
@@ -1664,6 +1678,7 @@ function storyView(seg){stSync();if(S.sview){const so=S.stories.find(x=>x.id===S
  const groups={};l.forEach(o=>{const k=o.assoc||'未填會場';(groups[k]=groups[k]||[]).push(o)});
  return `<h1>📖 領導人故事集</h1>${seg}<input id="stq" value="${E(S.stq||'')}" placeholder="搜尋名字、推薦人、職業、症狀、產品、金句…"><div class="row" style="gap:6px;margin-top:6px">${sel('v',venues.map(c=>[c,c]),'全部會場')}</div><div class="row" style="gap:6px;margin-top:6px">${sel('g',[['女','女'],['男','男']],'性別')}${sel('a',[['20s','20 幾歲'],['30s','30 幾歲'],['40s','40 幾歲'],['50s','50 幾歲'],['60+','60 歲以上']],'年齡')}${sel('c',countries.map(c=>[c,c]),'國家')}</div>
  <div class="row" style="margin:8px 2px"><span class="sp sub" style="font-size:12px">${l.length} / ${L.length} 位領導人</span><button class="chip" data-a="stbk" style="flex:none;margin-right:6px">📋 一次貼上多位</button><button class="go q" data-a="stnew" style="flex:none">＋ 新增故事</button></div>
+ ${(dn=>dn.length?`<div class="card" style="padding:8px 12px;border-left:4px solid #C9A227;font-size:13px">⚠︎ 有同名的故事：${dn.map(([n,id])=>`<b data-a="stgo" data-z1="${id}" style="color:var(--acc);cursor:pointer">${E(n)} ›</b>`).join('、')}<div class="sub" style="font-size:12px">點名字打開，可以合併成一筆</div></div>`:'')([...new Map(L.filter(o=>stDups(o).length).map(o=>[stNm(o),[o.name,o.id]])).values()])}
  ${STI?stiBox():`<button class="go" data-a="stiopen" style="width:100%;margin-bottom:8px">📥 貼上分享會整理</button>`}
  ${S.stbk?`<div class="card" style="padding:10px 12px"><b>📋 一次新增多位領導人故事</b><textarea id="stbt" rows="6" placeholder="一行一位，例如：&#10;王小明&#10;李小華&#10;陳大同" style="margin-top:6px"></textarea><input id="stbv" list="stbvl" placeholder="會場／協會（選填，會套用到這次全部的人）" style="margin-top:6px"><datalist id="stbvl">${venues.map(c=>`<option value="${E(c)}">`).join('')}</datalist><div class="sub" style="font-size:12px;margin:4px 2px">先建立名字，故事內容之後再點進去「✎ 編輯」補。已經有的名字會自動略過。</div><div class="row" style="gap:6px"><button class="go q" data-a="stbgo">全部加入</button><button class="chip" data-a="stbk">取消</button></div></div>`:''}
  ${Object.keys(groups).map(k=>{const g=groups[k],same=f=>g[0][f]&&g.every(x=>x[f]===g[0][f]),hd={country:same('country')};hd.city=hd.country&&same('city');const loc=[hd.country&&g[0].country,hd.city&&g[0].city].filter(Boolean);return `<div class="sub" style="margin:10px 2px 4px;font-weight:700">🏛 ${E(k)}（${g.length}）${loc.length?`<span style="font-weight:400;font-size:12px">　${E(loc.join('・'))}</span>`:''}</div>${g.map(o=>storyCard(o,0,hd)).join('')}`}).join('')||'<div class="card sub">還沒有故事。按「＋ 新增故事」開始收集各地領導人的故事。</div>'}`}
@@ -1940,6 +1955,7 @@ document.addEventListener('click',e=>{if(e.target.closest('a[href]'))return;
   ns.forEach(nmv=>{if(S.stories.some(x=>x.name===nmv)){skip++;return}S.stories.unshift({id:++mx,name:nmv,assoc:av,photos:[],talks:[]});add++});
   S.stbk=false;toast('已加入 '+add+' 位'+(skip?'（'+skip+' 位已經有了，略過）':''))}
  else if(d.a==='stnew'){S.stories=S.stories||[];const id=S.stories.reduce((m,x)=>Math.max(m,x.id),0)+1;S.stories.unshift({id,name:'',photos:[],talks:[]});S.sview=id;S.ste=id;S.stq='';S.stf={};save();render();setTimeout(()=>{const el=document.querySelector(`[data-stf="${id}|name"]`);if(el)el.focus()},50);return}
+ else if(d.a==='stmg'){const[i1,i2]=d.z1.split('|').map(Number),a=S.stories.find(x=>x.id===i1),b=S.stories.find(x=>x.id===i2);if(!a||!b)return;const z='mg'+i2;if(S.arm!==z){S.arm=z;render();return}S.arm=null;const k=stMerge(a,b);if(S.sview)S.sview=k.id;save();toast('已合併成一筆');render();return}
  else if(d.a==='stdel'){const z='st'+d.z1;if(S.arm!==z){S.arm=z;render();return}S.arm=null;S.stories=(S.stories||[]).filter(x=>x.id!==+d.z1);S.ste=null;S.sview=null;save();render();return}
  else if(d.a==='stall'){const o=(S.stories||[]).find(x=>x.id===+d.z1);if(!o)return;const tx=stTxt(o);try{navigator.clipboard.writeText(tx).then(()=>{},()=>{})}catch(x){}const t=document.createElement('textarea');t.value=tx;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(x){}t.remove();toast('已複製全部故事，可以貼給夥伴');return}
  else if(d.a==='stcp'){const[i1,k1]=d.z1.split('|'),o=(S.stories||[]).find(x=>x.id===+i1);if(o){const tx=o[k1]||'';try{navigator.clipboard.writeText(tx).then(()=>toast('已複製'),()=>{})}catch(x){}const t=document.createElement('textarea');t.value=tx;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(x){}t.remove();toast('已複製')}return}
