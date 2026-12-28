@@ -1577,8 +1577,11 @@ function storyCard(o,full,hd){hd=hd||{};const ld=stLd(o),lq=ld&&ld.pid&&P(ld.pid
  ${!story&&!auto.length&&!man.length&&!o.note?'<div class="sub" style="margin-top:10px">還沒有記錄，按下面「✎ 編輯」開始寫</div>':''}
  <div class="row" style="gap:6px;margin-top:14px"><span class="sp"></span><button class="go q" data-a="ste" data-z1="${o.id}">✎ 編輯</button></div></div>`}
 // 領導人故事「複製全部」：整理成純文字，方便貼給夥伴（不含照片）
-function stTxt(o){const r=stRef(o),L=(k,v)=>v?k+'：'+v:'';
- const top=[[o.name||'（未填姓名）',o.pin&&'｜'+pinShow(o.pin),o.role&&'｜'+o.role].filter(Boolean).join(''),L('會場',o.assoc),L('國家',o.country),L('城市',o.city),L('職業',o.job),L('性別',o.gender),L('年齡',o.age?o.age+' 歲':''),L('推薦人',r&&r.name),L('症狀／需求',o.symptom),L('使用產品',o.prods)].filter(Boolean);
+function stTxt(o){const r=stRef(o);
+ // 推薦人：男生「名字＋哥」、女生「名字＋姐」（三個字的名字去掉姓），不知道性別就只寫名字
+ const rg=r&&(r.pid?(P(r.pid)||{}).gender:r.me||r.txt?'':r.gender||((l=>l&&(pzOwn('l|'+l.id)||{}).gender)(stLd(r))))||'',rn=r&&r.name?(r.me||r.txt||!/[男女]/.test(rg)?r.name:(r.name.length===3?r.name.slice(1):r.name)+(/男/.test(rg)?'哥':'姐')):'';
+ const info=[o.age?o.age+'歲':'',o.gender,o.assoc,(o.country||'')+(o.city||''),o.job,rn&&rn+'推薦'].filter(Boolean).join('/');
+ const top=[[o.name||'（未填姓名）',o.pin&&'｜'+pinShow(o.pin),o.role&&'｜'+o.role].filter(Boolean).join(''),info,o.symptom?'症狀／需求：'+o.symptom:''].filter(Boolean);
  const st=STF.filter(([k])=>o[k]).map(([k,lb])=>'【'+lb+'】\n'+String(o[k]).trim());
  return [top.join('\n'),...st,o.note?'【備註】\n'+String(o.note).trim():''].filter(Boolean).join('\n\n')}
 // Pin 有英文就用英文（取設定裡的第一種寫法），沒有就用中文
