@@ -1577,11 +1577,13 @@ function storyCard(o,full,hd){hd=hd||{};const ld=stLd(o),lq=ld&&ld.pid&&P(ld.pid
  ${!story&&!auto.length&&!man.length&&!o.note?'<div class="sub" style="margin-top:10px">還沒有記錄，按下面「✎ 編輯」開始寫</div>':''}
  <div class="row" style="gap:6px;margin-top:14px"><span class="sp"></span><button class="go q" data-a="ste" data-z1="${o.id}">✎ 編輯</button></div></div>`}
 // 領導人故事「複製全部」：整理成純文字，方便貼給夥伴（不含照片）
-function stTxt(o){const r=stRef(o),L=(k,v)=>v?k+'：'+v:'',auto=stEvTalks(o),man=(o.talks||[]).filter(t=>!auto.some(({e})=>e.date===t.date&&(e.title||'').trim()===(t.ev||'').trim()));
- const top=[[o.name||'（未填姓名）',o.pin&&'｜'+o.pin,o.role&&'｜'+o.role].filter(Boolean).join(''),L('會場',o.assoc),L('地區',[o.country,o.city].filter(Boolean).join('・')),L('基本',[o.gender,o.age?o.age+' 歲':'',o.job].filter(Boolean).join('・')),L('推薦人',r&&r.name),L('症狀／需求',o.symptom),L('使用產品',o.prods)].filter(Boolean);
+function stTxt(o){const r=stRef(o),L=(k,v)=>v?k+'：'+v:'';
+ const top=[[o.name||'（未填姓名）',o.pin&&'｜'+pinShow(o.pin),o.role&&'｜'+o.role].filter(Boolean).join(''),L('會場',o.assoc),L('國家',o.country),L('城市',o.city),L('職業',o.job),L('性別',o.gender),L('年齡',o.age?o.age+' 歲':''),L('推薦人',r&&r.name),L('症狀／需求',o.symptom),L('使用產品',o.prods)].filter(Boolean);
  const st=STF.filter(([k])=>o[k]).map(([k,lb])=>'【'+lb+'】\n'+String(o[k]).trim());
- const tk=[...auto.map(({e,r})=>'・'+e.date.replace(/-/g,'/')+' '+(e.title||'')+(r.length?'（'+[...new Set(r)].join('・')+'）':'')+(e.memo?'\n'+String(e.memo).trim():'')),...man.map(t=>'・'+(t.date?t.date.replace(/-/g,'/')+' ':'')+(t.ev||''))];
- return [top.join('\n'),...st,tk.length?'【分享過的課】\n'+tk.join('\n'):'',o.note?'【備註】\n'+String(o.note).trim():''].filter(Boolean).join('\n\n')}
+ return [top.join('\n'),...st,o.note?'【備註】\n'+String(o.note).trim():''].filter(Boolean).join('\n\n')}
+// Pin 有英文就用英文（取設定裡的第一種寫法），沒有就用中文
+const pinEnFirst=x=>String(S.pinEn&&S.pinEn[x]!==undefined?S.pinEn[x]:'').split(/[,，、\/]/)[0].trim();
+const pinShow=x=>{if(!x)return '';const own=pinEnFirst(x);if(own)return own;if(S.pinEn&&S.pinEn[x]==='')return x;const m=String(x).match(/^創辦人(.+)$/);if(m){const b=pinEnFirst(m[1]);if(b)return 'Founders '+b}return pinEnName(x)||x};
 // 同一個人只有一種頁面：上面是故事（閱讀／編輯），下面是「教室領導人」才有的跟進功能
 function pPage(o){if(!o)return '';const l=stLd(o),on=l&&!l.hide,bk=S.tab==='ld'?'領導人名單':'故事集';
  return `<div class="row" style="margin-bottom:8px"><button class="chip" data-a="pback">‹ ${bk}</button></div>${storyCard(o,1)}
